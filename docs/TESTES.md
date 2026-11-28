@@ -89,4 +89,12 @@ Mudanças feitas nesta etapa a partir dos pontos de confusão levantados na revi
 | O jogador não sabia por onde começar | Mensagem de boas-vindas no primeiro login com o comando `/brauncycle pollution locate` clicável |
 | Sem objetivos visíveis além da zona | Aba de conquistas **BraunCycle** com 6 etapas, da primeira coleta à zona limpa |
 
-Capturas de antes e depois: `docs/img/jogo/estacao_antes.png` e `docs/img/jogo/estacao_depois.png`. A aba de conquistas vai em `docs/img/jogo/conquistas.png`.
+### Capturas
+
+| Antes | Depois |
+|---|---|
+| ![Interface antiga da estação](img/jogo/estacao_antes.png) | ![Interface nova da estação](img/jogo/estacao_depois.png) |
+
+| Título ao entrar na zona | Brilho nas últimas pilhas | Zona limpa |
+|---|---|---|
+| ![Título Zona poluída e barra vermelha](img/jogo/entrada.webp) | ![Últimas pilhas com contorno brilhante](img/jogo/brilho.webp) | ![Título Zona limpa e conquista](img/jogo/limpa.webp) |

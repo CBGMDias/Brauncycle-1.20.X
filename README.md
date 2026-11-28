@@ -7,6 +7,15 @@ O jogador encontra zonas poluídas, recolhe o lixo, vê a natureza se recuperar 
 - **Página do projeto:** [cbgmdias.github.io/Brauncycle-1.20.X](https://cbgmdias.github.io/Brauncycle-1.20.X/)
 - **Resultados dos testes:** [docs/TESTES.md](docs/TESTES.md)
 
+<p>
+  <img src="docs/img/jogo/zona.webp" alt="Zona poluída com pilhas de lixo e cervo corrompido" width="49%">
+  <img src="docs/img/jogo/limpa.webp" alt="Zona limpa com partículas e conquista" width="49%">
+</p>
+<p>
+  <img src="docs/img/jogo/estacao_depois.png" alt="Interface da Estação de Reciclagem" width="32%">
+  <img src="docs/img/jogo/brilho.webp" alt="Últimas pilhas brilhando" width="66%">
+</p>
+
 ## O ciclo do jogo
 
 ```

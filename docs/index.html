@@ -335,6 +335,8 @@
   .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
   figure { margin: 0; overflow: hidden; }
   figure img { display: block; width: 100%; height: auto; }
+  .gallery figure img { aspect-ratio: 16 / 9; object-fit: cover; background: #1b1b1b; }
+  .gallery figure img[src$=".png"] { object-fit: contain; }
   figcaption { padding: 10px 14px; font-size: 14px; color: var(--muted); }
   .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
   .compare figcaption b { color: var(--ink); }
@@ -685,10 +687,16 @@
         <figure class="card"><img src="img/jogo/estacao_depois.png" alt="Interface nova da Estação de Reciclagem com rótulos Entrada e Saída" loading="lazy"><figcaption><b>Depois:</b> rótulos, progresso e legenda da coleta seletiva</figcaption></figure>
       </div>
       <div class="gallery" id="gallery">
-        <figure class="card"><img src="img/jogo/zona.png" alt="Zona poluída com grama escurecida e pilhas de lixo" loading="lazy"><figcaption>Zona poluída</figcaption></figure>
-        <figure class="card"><img src="img/jogo/coleta.png" alt="Jogador quebrando uma pilha de lixo com a barra de poluição visível" loading="lazy"><figcaption>Coleta e barra de poluição</figcaption></figure>
-        <figure class="card"><img src="img/jogo/limpa.png" alt="Zona limpa com grama restaurada e cervo purificado" loading="lazy"><figcaption>Zona limpa e cervo purificado</figcaption></figure>
-        <figure class="card"><img src="img/jogo/conquistas.png" alt="Aba de conquistas do BraunCycle" loading="lazy"><figcaption>Aba de conquistas</figcaption></figure>
+        <figure class="card"><a href="img/jogo/entrada.webp"><img src="img/jogo/entrada.webp" alt="Ao entrar na zona aparecem o título Zona poluída e a barra de poluição vermelha" loading="lazy"></a><figcaption><b>1.</b> Entrada na zona: título e barra de poluição</figcaption></figure>
+        <figure class="card"><a href="img/jogo/zona.webp"><img src="img/jogo/zona.webp" alt="Zona poluída com grama escurecida, pilhas de lixo e um cervo corrompido" loading="lazy"></a><figcaption><b>2.</b> Grama escura, pilhas de lixo e cervo corrompido</figcaption></figure>
+        <figure class="card"><a href="img/jogo/coleta.webp"><img src="img/jogo/coleta.webp" alt="Pilha de lixo quebrada soltando resíduos, com a mensagem Pilha recolhida e a barra em 97%" loading="lazy"></a><figcaption><b>3.</b> Coleta: mensagem a cada pilha recolhida</figcaption></figure>
+        <figure class="card"><a href="img/jogo/brilho.webp"><img src="img/jogo/brilho.webp" alt="As últimas pilhas de lixo com contorno verde brilhante visível através das folhas" loading="lazy"></a><figcaption><b>4.</b> Com 3 pilhas restantes, elas brilham através das paredes</figcaption></figure>
+        <figure class="card"><a href="img/jogo/limpa.webp"><img src="img/jogo/limpa.webp" alt="Título Zona limpa com partículas verdes e a conquista de desafio A natureza agradece" loading="lazy"></a><figcaption><b>5.</b> Zona limpa: título, partículas e conquista de desafio</figcaption></figure>
+        <figure class="card"><a href="img/jogo/cervo_purificado.webp"><img src="img/jogo/cervo_purificado.webp" alt="Cervo purificado com flores nos chifres sobre a grama recuperada" loading="lazy"></a><figcaption><b>6.</b> Cervo purificado e grama recuperada</figcaption></figure>
+        <figure class="card"><a href="img/jogo/estacao_depois.png"><img src="img/jogo/estacao_depois.png" alt="Interface da Estação de Reciclagem reciclando latas, com a legenda Metal destacada e 53% de progresso" loading="lazy"></a><figcaption><b>7.</b> Estação reciclando latas: legenda Metal destacada</figcaption></figure>
+        <figure class="card"><a href="img/jogo/conquistas.png"><img src="img/jogo/conquistas.png" alt="Aba de conquistas BraunCycle com as seis conquistas" loading="lazy"></a><figcaption><b>8.</b> Aba de conquistas BraunCycle</figcaption></figure>
+        <figure class="card"><a href="img/jogo/armadura.webp"><img src="img/jogo/armadura.webp" alt="Jogador com a armadura completa de papelão ao lado do bloco de latas e da Estação de Reciclagem" loading="lazy"></a><figcaption><b>9.</b> Armadura de papelão, bloco de latas e estação</figcaption></figure>
+        <figure class="card"><a href="img/jogo/aba_criativa.png"><img src="img/jogo/aba_criativa.png" alt="Aba BraunCycle no modo criativo com todos os itens e blocos do mod" loading="lazy"></a><figcaption><b>10.</b> Todos os itens do mod na aba criativa</figcaption></figure>
       </div>
       <p class="empty-note" id="gallery-empty" hidden>As capturas do jogo serão adicionadas em breve.</p>
     </div>
