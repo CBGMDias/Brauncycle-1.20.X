@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "brauncycle:plastic_bottle"
+    },
+    "title": {
+      "translate": "advancements.brauncycle.root.title"
+    },
+    "description": {
+      "translate": "advancements.brauncycle.root.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:textures/block/moss_block.png"
+  },
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

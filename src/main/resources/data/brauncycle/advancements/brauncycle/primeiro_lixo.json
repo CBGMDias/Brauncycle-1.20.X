@@ -1,0 +1,30 @@
+{
+  "parent": "brauncycle:brauncycle/root",
+  "display": {
+    "icon": {
+      "item": "brauncycle:metal_can"
+    },
+    "title": {
+      "translate": "advancements.brauncycle.primeiro_lixo.title"
+    },
+    "description": {
+      "translate": "advancements.brauncycle.primeiro_lixo.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_trash": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "brauncycle:lixo"
+          }
+        ]
+      }
+    }
+  }
+}

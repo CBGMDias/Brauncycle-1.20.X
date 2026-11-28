@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "CTC",
+    "KKK"
+  ],
+  "key": {
+    "P": {
+      "item": "brauncycle:plastic_bottle"
+    },
+    "G": {
+      "item": "brauncycle:glass_bottle"
+    },
+    "C": {
+      "item": "brauncycle:metal_can"
+    },
+    "T": {
+      "item": "minecraft:crafting_table"
+    },
+    "K": {
+      "item": "minecraft:cobblestone"
+    }
+  },
+  "result": {
+    "item": "brauncycle:recycling_station"
+  }
+}

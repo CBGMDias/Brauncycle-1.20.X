@@ -11,9 +11,13 @@ import br.com.cbgmdias.brauncycle.screen.ModMenuTypes;
 import br.com.cbgmdias.brauncycle.screen.RecyclingStationScreen;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraft.client.renderer.BiomeColors;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
@@ -101,9 +105,25 @@ public class BrauncycleMod
         }
 
         @SubscribeEvent
+        public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+            event.register((state, level, pos, tintIndex) -> {
+                int color = level != null && pos != null
+                        ? BiomeColors.getAverageGrassColor(level, pos)
+                        : 0x5D7C45;
+                int red = Math.round(((color >> 16) & 0xFF) * 0.48F);
+                int green = Math.round(((color >> 8) & 0xFF) * 0.48F);
+                int blue = Math.round((color & 0xFF) * 0.48F);
+                return (red << 16) | (green << 8) | blue;
+            }, ModBlocks.POLLUTED_GRASS_BLOCK.get());
+        }
+
+        @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event)
         {
-            MenuScreens.register(ModMenuTypes.RECYCLING_STATION_MENU.get(), RecyclingStationScreen::new);
+            event.enqueueWork(() -> {
+                MenuScreens.register(ModMenuTypes.RECYCLING_STATION_MENU.get(), RecyclingStationScreen::new);
+                ItemBlockRenderTypes.setRenderLayer(ModBlocks.POLLUTED_GRASS_BLOCK.get(), RenderType.cutoutMipped());
+            });
         }
     }
 }

@@ -1,0 +1,30 @@
+.\gradlew.bat : C:\Brauncycle-1.20.X\src\main\java\br\com\cbgmdias\brauncycle\gametest\BrauncycleGameTests.java:52: 
++ ... cle-1.20.X; .\gradlew.bat runGameTestServer build --console=plain *>  ...
+> Task :prepareRunGameTestServer
+> Task :prepareRunGameTestServerCompile
+> Task :runGameTestServer
+[17:46:59] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgegametestserveruserdev, --gameDir, ., --fml.forgeVersion, 47.4.20, --fml.mcVersion, 1.20.1, --fml.forgeGroup, net.minecraftforge, --fml.mcpVersion, 20230612.114412]
+[17:46:59] [main/DEBUG] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Found launch services [fmlclientdev,forgeclient,minecraft,forgegametestserverdev,fmlserveruserdev,fmlclient,fmldatauserdev,forgeserverdev,forgeserveruserdev,forgeclientdev,forgeclientuserdev,forgeserver,forgedatadev,fmlserver,fmlclientuserdev,fmlserverdev,forgedatauserdev,testharness,forgegametestserveruserdev]
+[17:46:59] [main/INFO] [ne.mi.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgegametestserveruserdev
+[17:46:59] [main/DEBUG] [ne.mi.fm.lo.FMLLoader/CORE]: Using forgegametestserveruserdev as launch service
+[17:47:02] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgegametestserveruserdev' with arguments [--gameDir, .]
+	at net.minecraftforge.gametest.GameTestMain.main(GameTestMain.java:16) ~[forge-1.20.1-47.4.20_mapped_official_1.20.1-recomp.jar:?] {re:classloading}
+	at net.minecraftforge.fml.loading.targets.ForgeGametestUserdevLaunchHandler.devService(ForgeGametestUserdevLaunchHandler.java:16) ~[fmlloader-1.20.1-47.4.20.jar:?] {}
+	at net.minecraftforge.gametest.GameTestMain.main(GameTestMain.java:16) ~[forge-1.20.1-47.4.20_mapped_official_1.20.1-recomp.jar:?] {re:classloading}
+	at net.minecraftforge.fml.loading.targets.ForgeGametestUserdevLaunchHandler.devService(ForgeGametestUserdevLaunchHandler.java:16) ~[fmlloader-1.20.1-47.4.20.jar:?] {}
+[17:47:12] [main/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [brauncycle]
+[17:47:16] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
+[17:47:16] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'defaultBatch:1' (10 tests)...
+[17:47:16] [Server thread/INFO] [minecraft/GameTestServer]: 10 tests are now running!
+[17:47:17] [Server thread/INFO] [minecraft/GameTestServer]: [+__+++++_+]
+[17:47:17] [Server thread/INFO] [minecraft/GameTestServer]: [+__+++++_+]
+[17:47:18] [Server thread/INFO] [minecraft/GameTestServer]: [+__+++++_+]
+[17:47:18] [Server thread/INFO] [minecraft/GameTestServer]: [+__+++++_+]
+[17:47:18] [Server thread/INFO] [minecraft/GameTestServer]: [+_++++++_+]
+[17:47:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++_+]
+[17:47:18] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++]
+[17:47:18] [Server thread/INFO] [minecraft/GameTestServer]: ========= 10 GAME TESTS COMPLETE ======================
+[17:47:18] [Server thread/INFO] [minecraft/GameTestServer]: All 10 required tests passed :)
+[17:47:18] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
+[17:47:20] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
+BUILD SUCCESSFUL in 38s

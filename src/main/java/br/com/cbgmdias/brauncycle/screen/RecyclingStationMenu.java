@@ -1,8 +1,10 @@
 package br.com.cbgmdias.brauncycle.screen;
 
+import br.com.cbgmdias.brauncycle.advancement.ModAdvancements;
 import br.com.cbgmdias.brauncycle.block.ModBlocks;
 import br.com.cbgmdias.brauncycle.block.entity.RecyclingStationBlockEntity;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.*;
@@ -32,21 +34,47 @@ public class RecyclingStationMenu extends AbstractContainerMenu {
         addPlayerHotbar(inv);
 
         this.blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(itemHandler -> {
-            this.addSlot(new SlotItemHandler(itemHandler, 0, 80, 11));
-            this.addSlot(new SlotItemHandler(itemHandler, 1, 80, 59));
+            // Posicoes alinhadas com tools/textures/gerar_texturas_estacao.py (INPUT_SLOT / OUTPUT_SLOT).
+            this.inputSlot = this.addSlot(new SlotItemHandler(itemHandler, RecyclingStationBlockEntity.INPUT_SLOT, 72, 36));
+            this.outputSlot = this.addSlot(new SlotItemHandler(itemHandler, RecyclingStationBlockEntity.OUTPUT_SLOT, 129, 36) {
+                @Override
+                public void onTake(Player player, ItemStack stack) {
+                    if (player instanceof ServerPlayer serverPlayer && !stack.isEmpty()) {
+                        ModAdvancements.award(serverPlayer, ModAdvancements.FIRST_RECYCLING, "recycled");
+                    }
+                    super.onTake(player, stack);
+                }
+            });
         });
 
         addDataSlots(data);
+    }
+
+    private Slot inputSlot;
+    private Slot outputSlot;
+
+    public Slot getInputSlot() {
+        return inputSlot;
+    }
+
+    public Slot getOutputSlot() {
+        return outputSlot;
     }
 
     public boolean isCrafting() {
         return data.get(0) > 0;
     }
 
+    public int getProgressPercent() {
+        int progress = this.data.get(0);
+        int maxProgress = this.data.get(1);
+        return maxProgress != 0 ? progress * 100 / maxProgress : 0;
+    }
+
     public int getScaledProgress() {
         int progress = this.data.get(0);
         int maxProgress = this.data.get(1);
-        int progressArrowSize = 26;
+        int progressArrowSize = 24;
 
         return maxProgress != 0 && progress != 0 ? progress * progressArrowSize / maxProgress : 0;
     }

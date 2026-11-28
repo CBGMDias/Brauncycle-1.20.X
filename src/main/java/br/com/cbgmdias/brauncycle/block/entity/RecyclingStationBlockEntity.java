@@ -1,11 +1,14 @@
 package br.com.cbgmdias.brauncycle.block.entity;
 
+import br.com.cbgmdias.brauncycle.block.custom.RecyclingStationBlock;
 import br.com.cbgmdias.brauncycle.item.ModItems;
 import br.com.cbgmdias.brauncycle.screen.RecyclingStationMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
@@ -17,6 +20,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
@@ -27,10 +31,21 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class RecyclingStationBlockEntity extends BlockEntity implements MenuProvider {
-    private final ItemStackHandler itemHandler = new ItemStackHandler(2);
+    public static final int INPUT_SLOT = 0;
+    public static final int OUTPUT_SLOT = 1;
 
-    private static final int INPUT_SLOT = 0;
-    private static final int OUTPUT_SLOT = 1;
+    private final ItemStackHandler itemHandler = new ItemStackHandler(2) {
+        @Override
+        protected void onContentsChanged(int slot) {
+            setChanged();
+        }
+
+        @Override
+        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
+            // A entrada aceita apenas residuos reciclaveis; a saida e reservada para retirada.
+            return slot == INPUT_SLOT && isRecyclable(stack);
+        }
+    };
 
     private LazyOptional<ItemStackHandler> lazyItemHandler = LazyOptional.empty();
 
@@ -121,16 +136,24 @@ public class RecyclingStationBlockEntity extends BlockEntity implements MenuProv
     }
 
     public void tick(Level level, BlockPos pos, BlockState state) {
-        if (hasRecipe()) {
+        boolean working = hasRecipe();
+        if (working) {
             increaseCraftingProgress();
             setChanged(level, pos, state);
 
             if (hasProgressFinished()) {
                 craftItem();
                 resetProgress();
+                level.playSound(null, pos, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.BLOCKS, 0.7F, 1.0F);
+                working = hasRecipe();
             }
         } else {
             resetProgress();
+        }
+
+        // Acende o bloco (luz, particulas e som em RecyclingStationBlock) so enquanto houver residuo para processar.
+        if (state.hasProperty(RecyclingStationBlock.LIT) && state.getValue(RecyclingStationBlock.LIT) != working) {
+            level.setBlock(pos, state.setValue(RecyclingStationBlock.LIT, working), Block.UPDATE_ALL);
         }
     }
 
@@ -166,7 +189,15 @@ public class RecyclingStationBlockEntity extends BlockEntity implements MenuProv
                 && canInsertItemIntoOutputSlot(result.getItem());
     }
 
-    private ItemStack getRecipeResult(Item inputItem) {
+    public ItemStackHandler getInventory() {
+        return itemHandler;
+    }
+
+    public static boolean isRecyclable(ItemStack stack) {
+        return !stack.isEmpty() && !getRecipeResult(stack.getItem()).isEmpty();
+    }
+
+    public static ItemStack getRecipeResult(Item inputItem) {
         if (inputItem == ModItems.METAL_CAN.get() || inputItem == ModItems.ALUMINUM_FOIL_SCRAP.get()) {
             return new ItemStack(Items.IRON_NUGGET);
         }

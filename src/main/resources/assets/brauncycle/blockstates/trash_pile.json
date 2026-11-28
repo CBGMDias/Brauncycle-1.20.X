@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "brauncycle:block/trash_pile"
+    },
+    "facing=east": {
+      "model": "brauncycle:block/trash_pile",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "brauncycle:block/trash_pile",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "brauncycle:block/trash_pile",
+      "y": 270
     }
   }
 }

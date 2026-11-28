@@ -1,0 +1,23 @@
+{
+  "parent": "brauncycle:brauncycle/estacao",
+  "display": {
+    "icon": {
+      "item": "minecraft:iron_nugget"
+    },
+    "title": {
+      "translate": "advancements.brauncycle.primeira_reciclagem.title"
+    },
+    "description": {
+      "translate": "advancements.brauncycle.primeira_reciclagem.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "recycled": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

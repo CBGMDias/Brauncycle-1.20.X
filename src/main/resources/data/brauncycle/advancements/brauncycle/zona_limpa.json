@@ -1,0 +1,23 @@
+{
+  "parent": "brauncycle:brauncycle/primeiro_lixo",
+  "display": {
+    "icon": {
+      "item": "minecraft:grass_block"
+    },
+    "title": {
+      "translate": "advancements.brauncycle.zona_limpa.title"
+    },
+    "description": {
+      "translate": "advancements.brauncycle.zona_limpa.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "purified": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

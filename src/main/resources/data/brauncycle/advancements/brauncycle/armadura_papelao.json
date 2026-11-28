@@ -1,0 +1,47 @@
+{
+  "parent": "brauncycle:brauncycle/primeiro_lixo",
+  "display": {
+    "icon": {
+      "item": "brauncycle:cardboard_chestplate"
+    },
+    "title": {
+      "translate": "advancements.brauncycle.armadura_papelao.title"
+    },
+    "description": {
+      "translate": "advancements.brauncycle.armadura_papelao.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_armor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "brauncycle:cardboard_helmet"
+            ]
+          },
+          {
+            "items": [
+              "brauncycle:cardboard_chestplate"
+            ]
+          },
+          {
+            "items": [
+              "brauncycle:cardboard_leggings"
+            ]
+          },
+          {
+            "items": [
+              "brauncycle:cardboard_boots"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

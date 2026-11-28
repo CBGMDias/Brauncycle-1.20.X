@@ -1,0 +1,32 @@
+{
+  "parent": "brauncycle:brauncycle/primeiro_lixo",
+  "display": {
+    "icon": {
+      "item": "brauncycle:recycling_station"
+    },
+    "title": {
+      "translate": "advancements.brauncycle.estacao.title"
+    },
+    "description": {
+      "translate": "advancements.brauncycle.estacao.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_station": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "brauncycle:recycling_station"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

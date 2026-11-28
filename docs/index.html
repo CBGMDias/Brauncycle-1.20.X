@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BraunCycle</title>
+<meta name="description" content="BraunCycle: mod educativo de reciclagem e recuperação ambiental para Minecraft Java 1.20.1 (Forge).">
+<meta property="og:title" content="BraunCycle · mod de reciclagem para Minecraft">
+<meta property="og:description" content="Encontre zonas poluídas, recolha o lixo, recupere a natureza e recicle os resíduos.">
+<meta property="og:image" content="img/estacao_iso.png">
+<link rel="icon" href="img/plastic_bottle.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f7ef;
+    --bg-alt: #eaf0e3;
+    --surface: #ffffff;
+    --ink: #17231a;
+    --muted: #56665a;
+    --line: #d7e0d1;
+    --green: #2e7d32;
+    --green-strong: #1f5f23;
+    --green-soft: #ddefda;
+    --leaf: #5ebd63;
+    --purple: #6a3d8f;
+    --purple-soft: #efe6f6;
+    --bin-paper: #1e6fd9;
+    --bin-plastic: #d32f2f;
+    --bin-metal: #e2a400;
+    --bin-glass: #2e9d44;
+    --bar-red: #e5484d;
+    --bar-yellow: #f2c230;
+    --bar-green: #46c35a;
+    --shadow: 0 1px 2px rgba(20, 40, 20, .06), 0 8px 24px rgba(20, 40, 20, .07);
+    --radius: 14px;
+    --pixel: "Pixelify Sans", ui-monospace, "Cascadia Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1510;
+      --bg-alt: #141c15;
+      --surface: #19221a;
+      --ink: #e4eee2;
+      --muted: #9aae9b;
+      --line: #2a372b;
+      --green: #7cc47f;
+      --green-strong: #a5dba7;
+      --green-soft: #1d3220;
+      --purple: #c39be3;
+      --purple-soft: #2a2034;
+      --bin-paper: #5b9dff;
+      --bin-plastic: #ff6b6b;
+      --bin-metal: #ffcc33;
+      --bin-glass: #5fd17a;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; }
+  .px { image-rendering: pixelated; }
+  a { color: var(--green); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  h1, h2, h3, .brand, .mc { font-family: var(--pixel); font-weight: 700; letter-spacing: .01em; }
+  h2 { font-size: clamp(28px, 4vw, 38px); line-height: 1.1; margin: 0 0 10px; }
+  h3 { font-size: 20px; line-height: 1.2; margin: 0 0 6px; }
+  .kicker { font-family: var(--pixel); color: var(--green); font-size: 15px; margin: 0 0 6px; text-transform: uppercase; letter-spacing: .08em; }
+  .sub { color: var(--muted); margin: 0 0 32px; max-width: 720px; font-size: 17px; }
+  section { padding: 72px 0; }
+  section.alt { background: var(--bg-alt); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  code { background: var(--green-soft); padding: 1px 6px; border-radius: 6px; font-size: .9em; }
+
+  /* ---------- navegação */
+  .nav {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav .wrap { display: flex; align-items: center; gap: 20px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 22px; color: var(--ink); text-decoration: none; }
+  .brand img { width: 28px; height: 28px; }
+  .brand span { color: var(--green); }
+  .nav-links { display: flex; gap: 18px; margin-left: auto; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 500; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav .btn { padding: 7px 14px; }
+  @media (max-width: 900px) { .nav-links { display: none; } .nav .btn { margin-left: auto; } }
+
+  /* ---------- botões */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    padding: 11px 18px; border-radius: 10px; text-decoration: none; font: 600 15px/1.2 system-ui, sans-serif;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+  .btn.primary { background: var(--green); border-color: var(--green); color: #fff; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
+  @media (prefers-color-scheme: dark) { .btn.primary { color: #0e1f10; } }
+  .btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+  .btn svg { width: 18px; height: 18px; }
+
+  /* ---------- hero */
+  .hero { padding: 64px 0 80px; overflow: hidden; position: relative; }
+  .hero::before {
+    content: ""; position: absolute; inset: auto -10% -60% 40%; height: 120%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--leaf) 28%, transparent), transparent);
+    pointer-events: none;
+  }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; position: relative; }
+  .badge {
+    display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600;
+    padding: 5px 12px; border-radius: 99px; background: var(--green-soft); color: var(--green-strong); margin-bottom: 18px;
+  }
+  .badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--leaf); box-shadow: 0 0 0 3px color-mix(in srgb, var(--leaf) 30%, transparent); }
+  .hero h1 { font-size: clamp(48px, 8vw, 84px); line-height: .95; margin: 0 0 18px; }
+  .hero h1 span { color: var(--green); }
+  .lead { font-size: 19px; color: var(--muted); max-width: 560px; margin: 0 0 28px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 36px; }
+  .stats div { font-size: 14px; color: var(--muted); }
+  .stats b { display: block; font-family: var(--pixel); font-size: 28px; color: var(--ink); line-height: 1.1; }
+  .stage { position: relative; aspect-ratio: 1; max-width: 440px; justify-self: center; width: 100%; }
+  .stage .ring {
+    position: absolute; inset: 6%; border-radius: 50%;
+    border: 2px dashed color-mix(in srgb, var(--green) 40%, transparent);
+    animation: spin 40s linear infinite;
+  }
+  .stage .station { position: absolute; inset: 18%; width: 64%; animation: bob 4s ease-in-out infinite; filter: drop-shadow(0 18px 18px rgba(0,0,0,.18)); }
+  .orbit { position: absolute; inset: 0; animation: spin 24s linear infinite; }
+  .orbit span {
+    position: absolute; width: 56px; height: 56px; margin: -28px; border-radius: 14px;
+    display: grid; place-items: center; background: var(--surface); box-shadow: var(--shadow);
+    border-bottom: 4px solid var(--c);
+  }
+  .orbit span img { width: 36px; height: 36px; animation: spin 24s linear infinite reverse; }
+  .orbit span:nth-child(1) { left: 50%; top: 6%; --c: var(--bin-paper); }
+  .orbit span:nth-child(2) { left: 94%; top: 50%; --c: var(--bin-plastic); }
+  .orbit span:nth-child(3) { left: 50%; top: 94%; --c: var(--bin-metal); }
+  .orbit span:nth-child(4) { left: 6%; top: 50%; --c: var(--bin-glass); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes bob { 50% { transform: translateY(-10px); } }
+
+  /* ---------- ciclo */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; position: relative; }
+  .step { padding: 22px; position: relative; }
+  .step .num {
+    position: absolute; top: -14px; left: 18px; font-family: var(--pixel); font-size: 15px;
+    background: var(--green); color: #fff; border-radius: 8px; padding: 2px 10px;
+  }
+  @media (prefers-color-scheme: dark) { .step .num { color: #0e1f10; } }
+  .step img { width: 64px; height: 64px; display: block; margin: 8px 0 10px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; }
+  .step:not(:last-child)::after {
+    content: "→"; position: absolute; right: -16px; top: 50%; transform: translateY(-50%);
+    font-family: var(--pixel); color: var(--green); font-size: 22px; z-index: 1;
+  }
+
+  /* ---------- simulador */
+  .sim { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: start; }
+  .field {
+    position: relative; border-radius: var(--radius); overflow: hidden; padding: 18px;
+    background:
+      linear-gradient(rgba(0,0,0,.05) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, rgba(0,0,0,.05) 1px, transparent 1px) 0 0 / 32px 32px,
+      var(--grass, #3b4a2d);
+    transition: background-color 1.2s ease;
+    border: 1px solid var(--line);
+  }
+  .field.clean { --grass: #5d9e3c; }
+  .bossbar { text-align: center; margin-bottom: 14px; }
+  .bossbar .mc { color: #fff; font-size: 15px; text-shadow: 2px 2px 0 #3f3f3f; display: block; margin-bottom: 6px; }
+  .bossbar .track { height: 10px; background: #1f1f1f; border: 2px solid #111; max-width: 380px; margin: 0 auto; }
+  .bossbar .fill { height: 100%; background: var(--bar-red); transition: width .35s ease, background-color .35s ease; }
+  .piles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; min-height: 180px; }
+  .pile {
+    aspect-ratio: 1; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 10px;
+    transition: transform .15s ease, opacity .3s ease;
+  }
+  .pile img { width: 100%; height: 100%; display: block; }
+  .pile:hover { transform: scale(1.08); }
+  .pile:focus-visible { outline: 3px solid #fff; }
+  .pile.glow img {
+    filter: drop-shadow(1px 0 0 #7cff6b) drop-shadow(-1px 0 0 #7cff6b) drop-shadow(0 1px 0 #7cff6b) drop-shadow(0 -1px 0 #7cff6b)
+            drop-shadow(0 0 6px #7cff6b);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { opacity: .75; } }
+  .pile.gone { opacity: 0; transform: scale(.4) translateY(-12px); pointer-events: none; }
+  .actionbar { text-align: center; min-height: 24px; margin-top: 12px; color: #9cf59f; font-size: 14px; text-shadow: 1px 1px 0 #1d3b1e; }
+  .title-overlay {
+    position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none;
+    opacity: 0; transition: opacity .5s ease;
+  }
+  .title-overlay.show { opacity: 1; }
+  .title-overlay strong { font-family: var(--pixel); font-size: clamp(32px, 6vw, 52px); color: #7dff86; text-shadow: 3px 3px 0 #1d3b1e; }
+  .title-overlay span { color: #fff; text-shadow: 2px 2px 0 #333; }
+  .sim-side { padding: 22px; }
+  .sim-side ol { padding-left: 20px; margin: 10px 0 18px; color: var(--muted); }
+  .legend-bars { display: grid; gap: 8px; margin-top: 8px; font-size: 14px; }
+  .legend-bars div { display: flex; align-items: center; gap: 10px; }
+  .legend-bars i { width: 46px; height: 8px; border: 2px solid #111; flex: none; }
+
+  /* ---------- reciclagem */
+  .recycle { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .bins { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip {
+    border: 2px solid var(--c, var(--line)); background: var(--surface); color: var(--ink); border-radius: 99px;
+    padding: 6px 14px; font: 600 14px/1 system-ui, sans-serif; cursor: pointer;
+  }
+  .chip[aria-pressed="true"] { background: var(--c, var(--green)); color: #fff; }
+  .items { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .item { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-left: 5px solid var(--c); transition: opacity .2s; }
+  .item img { width: 36px; height: 36px; flex: none; }
+  .item b { display: block; font-size: 15px; line-height: 1.25; }
+  .item small { color: var(--muted); }
+  .item[hidden] { display: none; }
+  .quiz { padding: 24px; text-align: center; display: flex; flex-direction: column; }
+  .quiz .target { width: 96px; height: 96px; margin: 8px auto 6px; }
+  .quiz .name { font-family: var(--pixel); font-size: 22px; margin: 0 0 16px; }
+  .quiz .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quiz .answers button {
+    border: 0; border-radius: 10px; padding: 14px 10px; cursor: pointer; color: #fff;
+    font: 700 15px/1.2 system-ui, sans-serif; background: var(--c); box-shadow: inset 0 -4px 0 rgba(0,0,0,.22);
+  }
+  .quiz .answers button:hover { filter: brightness(1.08); }
+  .quiz .answers button[data-bin="metal"] { color: #2b2100; }
+  .quiz .feedback { min-height: 52px; margin: 14px 0 0; font-size: 15px; }
+  .quiz .feedback.ok { color: var(--green); }
+  .quiz .feedback.no { color: var(--bin-plastic); }
+  .quiz .score { margin-top: auto; color: var(--muted); font-size: 14px; }
+
+  /* ---------- receitas (mini wiki) */
+  .recipe-filters { margin-bottom: 22px; }
+  .recipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 18px; align-items: start; }
+  .recipe { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .recipe-head { display: flex; align-items: center; gap: 12px; }
+  .recipe-head img { width: 40px; height: 40px; flex: none; }
+  .recipe-head h3 { margin: 0; font-size: 19px; }
+  .kind { margin-left: auto; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; background: var(--green-soft); color: var(--green-strong); }
+  .kind.fornalha { background: #fde6d2; color: #94420c; }
+  .kind.estacao { background: var(--purple-soft); color: var(--purple); }
+  .kind.outros { background: #e3ecf8; color: #24508f; }
+  @media (prefers-color-scheme: dark) {
+    .kind.fornalha { background: #3a2414; color: #ffb27a; }
+    .kind.outros { background: #182638; color: #8fbaff; }
+  }
+  .recipe .rnote { margin: 0; color: var(--muted); font-size: 15px; }
+  .mc-ui {
+    background: #c6c6c6; border-radius: 6px; padding: 14px; display: flex; align-items: center; justify-content: center;
+    gap: 14px; flex-wrap: wrap; box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #555; color: #3a3a3a;
+  }
+  .mc-grid { display: grid; grid-template-columns: repeat(3, 40px); }
+  .slot {
+    width: 40px; height: 40px; background: #8b8b8b; position: relative; display: grid; place-items: center;
+    box-shadow: inset 2px 2px 0 #373737, inset -2px -2px 0 #fff;
+  }
+  .slot img { width: 30px; height: 30px; }
+  .slot.big { width: 54px; height: 54px; }
+  .slot.big img { width: 40px; height: 40px; }
+  .slot .count { position: absolute; right: 3px; bottom: -1px; font-family: var(--pixel); font-size: 16px; color: #fff; text-shadow: 2px 2px 0 #3f3f3f; }
+  .slot[data-item] { cursor: help; }
+  .slot[data-item]:hover, .slot[data-item]:focus-visible { background: #a9a9a9; outline: none; }
+  .mc-arrow { width: 34px; height: 26px; color: #8b8b8b; flex: none; }
+  .furnace { display: grid; justify-items: center; gap: 4px; }
+  .flame { width: 26px; height: 26px; color: #f08a24; }
+  .mc-meta { font-size: 13px; line-height: 1.35; text-align: center; }
+  .mc-meta b { font-family: var(--pixel); font-size: 15px; display: block; color: #2b2b2b; }
+  .variants { display: flex; gap: 6px; flex-wrap: wrap; }
+  .variants button { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 4px; cursor: pointer; }
+  .variants button[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); box-shadow: 0 0 0 1px var(--green); }
+  .variants img { width: 28px; height: 28px; display: block; }
+  .conv-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .conv { display: flex; align-items: center; gap: 4px; padding: 5px 6px; border-radius: 4px; background: #b3b3b3; border-left: 5px solid var(--c); }
+  .conv .slot { width: 36px; height: 36px; }
+  .conv .slot img { width: 26px; height: 26px; }
+  .conv .mc-arrow { width: 22px; height: 18px; color: #6f6f6f; }
+  .drops { display: grid; grid-template-columns: repeat(5, 36px); gap: 2px; }
+  .drops .slot { width: 36px; height: 36px; }
+  .drops .slot img { width: 26px; height: 26px; transition: opacity .25s; }
+  .drops .slot.maybe { opacity: .55; }
+  .mc-tip {
+    position: fixed; z-index: 50; pointer-events: none; max-width: 240px;
+    background: #100010f0; border: 2px solid #2a0a5e; border-radius: 4px; padding: 6px 9px; color: #fff;
+    font-family: var(--pixel); font-size: 15px; line-height: 1.35;
+  }
+  .mc-tip small { display: block; color: #aaa; font-size: 13px; }
+
+  /* ---------- novidades */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .feature { padding: 20px; }
+  .feature .ico {
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+    background: var(--green-soft); color: var(--green); margin-bottom: 12px;
+  }
+  .feature .ico svg { width: 22px; height: 22px; }
+  .feature p { margin: 0; color: var(--muted); font-size: 15px; }
+  .feature .tag { font-size: 12px; font-weight: 700; color: var(--purple); background: var(--purple-soft); padding: 2px 8px; border-radius: 99px; margin-left: 6px; vertical-align: 2px; }
+  .mock-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
+  .mc-panel {
+    background: #1b1b1b; border-radius: var(--radius); padding: 22px; color: #fff; position: relative; overflow: hidden;
+  }
+  .mc-panel h3 { color: #fff; }
+  .mc-panel p { color: #bdbdbd; margin: 0 0 14px; font-size: 14px; }
+  .tooltip-mc {
+    display: inline-block; background: #100010f0; border: 2px solid #2a0a5e; border-radius: 4px; padding: 8px 10px;
+    font-family: var(--pixel); font-size: 15px; line-height: 1.45; box-shadow: inset 0 0 0 1px #5000ff50;
+  }
+  .tooltip-mc .t-name { color: #fff; }
+  .tooltip-mc .t-bin { color: #5b9dff; }
+  .tooltip-mc .t-gray { color: #aaa; }
+  .tree { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px 18px; align-items: center; }
+  .adv { display: flex; align-items: center; gap: 10px; }
+  .adv .frame {
+    width: 44px; height: 44px; display: grid; place-items: center; background: #c6a24c; border: 3px solid #6b5520; flex: none;
+  }
+  .adv .frame.goal { border-radius: 12px; }
+  .adv .frame.challenge { clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%); background: #b07ee0; border-color: #5d2f8a; }
+  .adv .frame img { width: 28px; height: 28px; }
+  .adv small { display: block; color: #9e9e9e; font-size: 12px; line-height: 1.3; }
+  .adv b { font-size: 14px; font-weight: 600; }
+
+  /* ---------- galeria e vídeo */
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  figure { margin: 0; overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 10px 14px; font-size: 14px; color: var(--muted); }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .compare figcaption b { color: var(--ink); }
+  .empty-note { color: var(--muted); font-style: italic; }
+  .video { aspect-ratio: 16 / 9; display: grid; place-items: center; text-align: center; color: var(--muted); margin-bottom: 24px; overflow: hidden; }
+  .video iframe { width: 100%; height: 100%; border: 0; }
+  .video .ph b { display: block; font-family: var(--pixel); font-size: 22px; color: var(--ink); }
+
+  /* ---------- testes */
+  .tests { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start; }
+  .big-stat { padding: 26px; text-align: center; }
+  .big-stat b { display: block; font-family: var(--pixel); font-size: 64px; line-height: 1; color: var(--green); }
+  .big-stat span { color: var(--muted); font-size: 14px; }
+  .big-stat code { display: inline-block; margin-top: 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  .table-card { overflow: hidden; }
+  .table-scroll { overflow-x: auto; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 15px; }
+  th { background: var(--green-soft); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+  tr:last-child td { border-bottom: 0; }
+  .ok { color: var(--green); font-weight: 700; white-space: nowrap; }
+  .ok::before { content: "✔ "; }
+
+  /* ---------- instalação */
+  .tabs { display: flex; gap: 6px; margin-bottom: 18px; }
+  .tab {
+    border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer;
+    padding: 9px 16px; border-radius: 10px; font: 600 15px/1 system-ui, sans-serif;
+  }
+  .tab[aria-selected="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+  @media (prefers-color-scheme: dark) { .tab[aria-selected="true"] { color: #0e1f10; } }
+  .panel { padding: 26px; }
+  .panel[hidden] { display: none; }
+  .panel ol { margin: 0; padding-left: 22px; }
+  .panel li { margin-bottom: 12px; }
+  .cmd { display: flex; align-items: center; gap: 8px; margin-top: 6px; background: #111a12; color: #c8f7c5; border-radius: 10px; padding: 10px 12px; font: 14px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; overflow-x: auto; }
+  .cmd code { background: none; padding: 0; color: inherit; white-space: pre; flex: 1; }
+  .copy { border: 1px solid #2f4a31; background: #1a2b1b; color: #c8f7c5; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 13px; flex: none; }
+  .note { margin: 18px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--purple-soft); font-size: 15px; }
+
+  /* ---------- modelagem */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .two figure img { background: #fff; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--green-soft); color: var(--green); margin-left: 6px; }
+
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; }
+
+  /* ---------- responsivo */
+  @media (max-width: 900px) {
+    .hero .wrap, .sim, .recycle, .tests, .mock-row { grid-template-columns: 1fr; }
+    .stage { max-width: 340px; }
+    .steps { grid-template-columns: 1fr 1fr; gap: 28px 18px; }
+    .step:nth-child(2)::after { display: none; }
+    .features { grid-template-columns: 1fr 1fr; }
+    .two, .compare { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    section { padding: 56px 0; }
+    .hero { padding-top: 40px; }
+    .steps, .features, .items { grid-template-columns: 1fr; }
+    .step::after { display: none; }
+    .piles { grid-template-columns: repeat(4, 1fr); }
+    .stage { max-width: 280px; }
+    .orbit span { width: 46px; height: 46px; margin: -23px; }
+    .orbit span img { width: 28px; height: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Seções">
+  <div class="wrap">
+    <a class="brand" href="#"><img class="px" src="img/plastic_bottle.png" alt="">Braun<span>Cycle</span></a>
+    <div class="nav-links">
+      <a href="#ciclo">Como funciona</a>
+      <a href="#simulador">Simulador</a>
+      <a href="#reciclagem">Coleta seletiva</a>
+      <a href="#receitas">Receitas</a>
+      <a href="#novidades">Novidades</a>
+      <a href="#testes">Testes</a>
+      <a href="#instalar">Instalar</a>
+    </div>
+    <a class="btn primary" href="https://github.com/CBGMDias/Brauncycle-1.20.X/releases">Baixar</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="badge"><i></i>Versão 0.2 · Minecraft Java 1.20.1 · Forge</span>
+      <h1>Braun<span>Cycle</span></h1>
+      <p class="lead">Um mod de educação ambiental para Minecraft. Encontre zonas poluídas, recolha o lixo, veja a natureza se recuperar e transforme os resíduos na Estação de Reciclagem.</p>
+      <div class="buttons">
+        <a class="btn primary" href="https://github.com/CBGMDias/Brauncycle-1.20.X/releases">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
+          Baixar o mod
+        </a>
+        <a class="btn" href="#video" id="video-link">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          Ver o vídeo
+        </a>
+        <a class="btn" href="https://github.com/CBGMDias/Brauncycle-1.20.X">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7 3.6 3.6 0 0 1 .1-2.7s.8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2"/></svg>
+          Código-fonte
+        </a>
+      </div>
+      <div class="stats">
+        <div><b>8</b>tipos de resíduo</div>
+        <div><b>4</b>cores da coleta seletiva</div>
+        <div><b>6</b>conquistas</div>
+        <div><b>10/10</b>testes automatizados</div>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="ring"></div>
+      <img class="station px" src="img/estacao_iso.png" alt="">
+      <div class="orbit">
+        <span><img class="px" src="img/newspaper.png" alt=""></span>
+        <span><img class="px" src="img/plastic_bottle.png" alt=""></span>
+        <span><img class="px" src="img/metal_can.png" alt=""></span>
+        <span><img class="px" src="img/glass_bottle.png" alt=""></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="ciclo" class="alt">
+    <div class="wrap">
+      <p class="kicker">Como funciona</p>
+      <h2>Do lixo ao recurso, em quatro passos</h2>
+      <p class="sub">Cada pilha de lixo removida reduz a poluição da zona. Quando a última sai, o ambiente se recupera, e o que você recolheu vira matéria-prima.</p>
+      <div class="steps">
+        <div class="step card">
+          <span class="num">1</span>
+          <img class="px" src="img/pilha_iso.png" alt="">
+          <h3>Encontre a zona</h3>
+          <p>Zonas poluídas surgem em florestas e taigas, com grama escurecida, pilhas de lixo e cervos corrompidos. Ao entrar, um aviso aparece na tela.</p>
+        </div>
+        <div class="step card">
+          <span class="num">2</span>
+          <img class="px" src="img/plastic_bag.png" alt="">
+          <h3>Recolha o lixo</h3>
+          <p>Cada pilha quebrada solta de 3 a 5 resíduos. A barra no topo mostra quanto falta e muda de vermelho para amarelo.</p>
+        </div>
+        <div class="step card">
+          <span class="num">3</span>
+          <img class="px" src="img/crumpled_ball_of_paper.png" alt="">
+          <h3>Veja a recuperação</h3>
+          <p>Sem lixo, a grama volta a ficar verde e os cervos corrompidos viram cervos purificados. Tem até conquista de desafio.</p>
+        </div>
+        <div class="step card">
+          <span class="num">4</span>
+          <img class="px" src="img/estacao_iso.png" alt="">
+          <h3>Recicle</h3>
+          <p>Fabrique a Estação de Reciclagem com o próprio lixo. Ela acende e solta partículas enquanto transforma cada resíduo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="simulador">
+    <div class="wrap">
+      <p class="kicker">Experimente</p>
+      <h2>Limpe uma zona agora mesmo</h2>
+      <p class="sub">Uma versão simplificada da mecânica do mod. Clique nas pilhas de lixo e acompanhe a barra de poluição, igual à do jogo.</p>
+      <div class="sim">
+        <div class="field" id="field">
+          <div class="bossbar" aria-live="polite">
+            <span class="mc" id="bar-text">Poluição: 100% · Pilhas de lixo restantes: 12</span>
+            <div class="track"><div class="fill" id="bar-fill" style="width:100%"></div></div>
+          </div>
+          <div class="piles" id="piles"></div>
+          <p class="actionbar mc" id="actionbar" aria-live="polite"></p>
+          <div class="title-overlay" id="title-overlay" aria-hidden="true">
+            <strong>Zona limpa!</strong>
+            <span class="mc">A grama e os cervos estão se recuperando</span>
+          </div>
+        </div>
+        <div class="sim-side card">
+          <h3>O que acontece no jogo</h3>
+          <ol>
+            <li>Ao entrar na zona, aparece o título <b>Zona poluída</b>.</li>
+            <li>Cada pilha recolhida mostra <b>Pilha recolhida! Restam N</b> acima da barra de itens.</li>
+            <li>Com 3 pilhas restantes, elas brilham através das paredes.</li>
+            <li>A barra muda de cor conforme a poluição cai.</li>
+            <li>Na última pilha: som de vitória, partículas, título <b>Zona limpa!</b> e a conquista <i>A natureza agradece</i>.</li>
+          </ol>
+          <div class="legend-bars">
+            <div><i style="background:var(--bar-red)"></i>Acima de 50%: muita poluição</div>
+            <div><i style="background:var(--bar-yellow)"></i>50% ou menos: quase lá</div>
+            <div><i style="background:var(--bar-green)"></i>Zona limpa</div>
+          </div>
+          <p style="margin:18px 0 0"><button class="btn" id="sim-reset" type="button">Poluir de novo</button></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reciclagem" class="alt">
+    <div class="wrap">
+      <p class="kicker">Coleta seletiva</p>
+      <h2>Cada resíduo tem sua lixeira</h2>
+      <p class="sub">O mod segue as cores da coleta seletiva usadas no Brasil (Resolução CONAMA 275). No jogo, essas cores aparecem na frente da estação, na legenda da interface e na dica de cada item.</p>
+      <div class="recycle">
+        <div>
+          <div class="bins" role="group" aria-label="Filtrar por lixeira">
+            <button class="chip" type="button" data-filter="all" aria-pressed="true">Todos</button>
+            <button class="chip" type="button" data-filter="paper" aria-pressed="false" style="--c:var(--bin-paper)">Papel</button>
+            <button class="chip" type="button" data-filter="plastic" aria-pressed="false" style="--c:var(--bin-plastic)">Plástico</button>
+            <button class="chip" type="button" data-filter="metal" aria-pressed="false" style="--c:var(--bin-metal)">Metal</button>
+            <button class="chip" type="button" data-filter="glass" aria-pressed="false" style="--c:var(--bin-glass)">Vidro</button>
+          </div>
+          <div class="items" id="items"></div>
+        </div>
+        <div class="quiz card" aria-live="polite">
+          <h3>Em qual lixeira vai?</h3>
+          <img class="target px" id="quiz-img" src="img/metal_can.png" alt="">
+          <p class="name" id="quiz-name">Latinha de Metal</p>
+          <div class="answers">
+            <button type="button" data-bin="paper" style="--c:var(--bin-paper)">Azul · papel</button>
+            <button type="button" data-bin="plastic" style="--c:var(--bin-plastic)">Vermelha · plástico</button>
+            <button type="button" data-bin="metal" style="--c:var(--bin-metal)">Amarela · metal</button>
+            <button type="button" data-bin="glass" style="--c:var(--bin-glass)">Verde · vidro</button>
+          </div>
+          <p class="feedback" id="quiz-feedback"></p>
+          <p class="score" id="quiz-score">Acertos: 0 de 0</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="receitas">
+    <div class="wrap">
+      <p class="kicker">Mini wiki</p>
+      <h2>Receitas do BraunCycle</h2>
+      <p class="sub">Tudo o que dá para fabricar, fundir e reciclar no mod. Passe o mouse (ou toque) nos espaços para ver o nome de cada item.</p>
+      <div class="bins recipe-filters" role="group" aria-label="Filtrar receitas">
+        <button class="chip" type="button" data-rfilter="all" aria-pressed="true">Todas</button>
+        <button class="chip" type="button" data-rfilter="bancada" aria-pressed="false">Bancada</button>
+        <button class="chip" type="button" data-rfilter="fornalha" aria-pressed="false">Fornalha</button>
+        <button class="chip" type="button" data-rfilter="estacao" aria-pressed="false">Estação de Reciclagem</button>
+        <button class="chip" type="button" data-rfilter="outros" aria-pressed="false">Coleta e combustível</button>
+      </div>
+      <div class="recipes" id="recipes"></div>
+    </div>
+  </section>
+
+  <section id="novidades" class="alt">
+    <div class="wrap">
+      <p class="kicker">Testes e refinamento</p>
+      <h2>O que melhorou na interface</h2>
+      <p class="sub">Mudanças feitas nesta etapa para que o jogador entenda o que fazer sem precisar de ajuda. A lista completa, com o antes e o depois, está em <a href="https://github.com/CBGMDias/Brauncycle-1.20.X/blob/master/docs/TESTES.md#3-refinamentos-de-interface">TESTES.md</a>.</p>
+      <div class="features">
+        <div class="feature card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 11h3m4 0h1M3 8h18"/></svg></div>
+          <h3>Estação redesenhada</h3>
+          <p>Textura clara com as 4 cores da coleta seletiva. A interface segue o padrão da fornalha: entrada, seta de progresso com porcentagem e saída.</p>
+        </div>
+        <div class="feature card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v2m6.4.6-1.4 1.4M21 12h-2M5 12H3m3.4-6.4L7.8 7M9 18h6m-5 3h4M12 7a5 5 0 0 0-3 9h6a5 5 0 0 0-3-9z"/></svg></div>
+          <h3>Estação acende <span class="tag">novo</span></h3>
+          <p>Enquanto recicla, o bloco emite luz, solta partículas verdes e fumaça e faz som. Ao terminar cada item, toca um som de confirmação.</p>
+        </div>
+        <div class="feature card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8m-8 3h5"/></svg></div>
+          <h3>Dicas nos resíduos <span class="tag">novo</span></h3>
+          <p>Ao passar o mouse sobre um resíduo, a dica mostra a cor da lixeira e o que ele vira na estação.</p>
+        </div>
+        <div class="feature card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M3 7h18M3 17h10"/></svg></div>
+          <h3>Barra de poluição colorida <span class="tag">novo</span></h3>
+          <p>Mostra a porcentagem e as pilhas restantes e muda de vermelho para amarelo e depois para verde quando a zona fica limpa.</p>
+        </div>
+        <div class="feature card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></div>
+          <h3>Avisos na tela <span class="tag">novo</span></h3>
+          <p>Título ao entrar na zona, mensagem a cada pilha recolhida e comemoração com partículas e som quando a zona fica limpa.</p>
+        </div>
+        <div class="feature card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3m0 14v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M2 12h3m14 0h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg></div>
+          <h3>Últimas pilhas brilham <span class="tag">novo</span></h3>
+          <p>Quando restam 3 pilhas, elas ganham um contorno verde visível através das paredes, como o efeito da flecha espectral.</p>
+        </div>
+        <div class="feature card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4m10-4h3a3 3 0 0 1-3 4"/></svg></div>
+          <h3>Aba de conquistas <span class="tag">novo</span></h3>
+          <p>Seis conquistas guiam o jogador do primeiro resíduo até a zona limpa, com notificação a cada etapa cumprida.</p>
+        </div>
+        <div class="feature card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <h3>Boas-vindas <span class="tag">novo</span></h3>
+          <p>Na primeira vez no mundo, o chat explica o objetivo e oferece o comando para achar a zona mais próxima. É só clicar.</p>
+        </div>
+        <div class="feature card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg></div>
+          <h3>Receita de sobrevivência</h3>
+          <p>A estação deixou de ser só do modo criativo. É feita com garrafas, latas, bancada e pedregulho e aparece no livro de receitas.</p>
+        </div>
+        <div class="feature card">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>Slots que evitam erros</h3>
+          <p>A entrada só aceita resíduos e a saída serve só para retirar, inclusive com funis e shift-clique.</p>
+        </div>
+      </div>
+
+      <div class="mock-row">
+        <div class="mc-panel">
+          <h3>Dica de item no jogo</h3>
+          <p>Ao passar o mouse sobre uma Latinha de Metal no inventário:</p>
+          <div class="tooltip-mc">
+            <div class="t-name">Latinha de Metal</div>
+            <div style="color:#ffaa00">♻ Metal · lixeira amarela</div>
+            <div class="t-gray">Na Estação de Reciclagem vira: Pepita de Ferro</div>
+          </div>
+        </div>
+        <div class="mc-panel">
+          <h3>Aba de conquistas BraunCycle</h3>
+          <p>Da coleta à zona limpa:</p>
+          <div class="tree">
+            <div class="adv"><div class="frame"><img class="px" src="img/plastic_bottle.png" alt=""></div><div><b>BraunCycle</b><small>Início</small></div></div>
+            <div class="adv"><div class="frame"><img class="px" src="img/metal_can.png" alt=""></div><div><b>Mão na massa</b><small>Recolha um resíduo</small></div></div>
+            <div class="adv"><div class="frame"><img class="px" src="img/estacao_iso.png" alt=""></div><div><b>Central de triagem</b><small>Fabrique a estação</small></div></div>
+            <div class="adv"><div class="frame goal"><img class="px" src="img/newspaper.png" alt=""></div><div><b>Nada se perde…</b><small>Recicle um item</small></div></div>
+            <div class="adv"><div class="frame challenge"><img class="px" src="img/pilha_iso.png" alt=""></div><div><b>A natureza agradece</b><small>Limpe uma zona inteira</small></div></div>
+            <div class="adv"><div class="frame goal"><img class="px" src="img/cardboard_chestplate.png" alt=""></div><div><b>Moda sustentável</b><small>Armadura de papelão</small></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="video">
+    <div class="wrap">
+      <p class="kicker">Demonstração</p>
+      <h2>O mod em ação</h2>
+      <p class="sub">Vídeo demonstrativo e capturas da versão publicada na Release.</p>
+      <div class="video card" id="video-box">
+        <div class="ph"><b>Vídeo em breve</b>A demonstração completa será publicada aqui.</div>
+      </div>
+      <div class="compare" id="compare">
+        <figure class="card"><img src="img/jogo/estacao_antes.png" alt="Interface antiga da Estação de Reciclagem" loading="lazy"><figcaption><b>Antes:</b> interface original da estação</figcaption></figure>
+        <figure class="card"><img src="img/jogo/estacao_depois.png" alt="Interface nova da Estação de Reciclagem com rótulos Entrada e Saída" loading="lazy"><figcaption><b>Depois:</b> rótulos, progresso e legenda da coleta seletiva</figcaption></figure>
+      </div>
+      <div class="gallery" id="gallery">
+        <figure class="card"><img src="img/jogo/zona.png" alt="Zona poluída com grama escurecida e pilhas de lixo" loading="lazy"><figcaption>Zona poluída</figcaption></figure>
+        <figure class="card"><img src="img/jogo/coleta.png" alt="Jogador quebrando uma pilha de lixo com a barra de poluição visível" loading="lazy"><figcaption>Coleta e barra de poluição</figcaption></figure>
+        <figure class="card"><img src="img/jogo/limpa.png" alt="Zona limpa com grama restaurada e cervo purificado" loading="lazy"><figcaption>Zona limpa e cervo purificado</figcaption></figure>
+        <figure class="card"><img src="img/jogo/conquistas.png" alt="Aba de conquistas do BraunCycle" loading="lazy"><figcaption>Aba de conquistas</figcaption></figure>
+      </div>
+      <p class="empty-note" id="gallery-empty" hidden>As capturas do jogo serão adicionadas em breve.</p>
+    </div>
+  </section>
+
+  <section id="testes" class="alt">
+    <div class="wrap">
+      <p class="kicker">Qualidade</p>
+      <h2>Testes</h2>
+      <p class="sub">Testes automatizados com o servidor de GameTests do Forge, que monta um mundo de verdade e verifica cada regra, e teste de usabilidade com jogador. Detalhes em <a href="https://github.com/CBGMDias/Brauncycle-1.20.X/blob/master/docs/TESTES.md">TESTES.md</a>.</p>
+      <div class="tests">
+        <div class="big-stat card">
+          <b>10/10</b>
+          <span>testes automatizados passaram em 27/11/2026</span><br>
+          <code>gradlew runGameTestServer</code>
+        </div>
+        <div class="card table-card">
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Teste</th><th>Verifica</th><th>Resultado</th></tr></thead>
+              <tbody>
+                <tr><td>Lata vira pepita</td><td>A estação consome 1 lata e produz 1 pepita de ferro</td><td class="ok">Passou</td></tr>
+                <tr><td>Estação acesa</td><td>O bloco acende durante a reciclagem e apaga quando termina</td><td class="ok">Passou</td></tr>
+                <tr><td>Item inválido</td><td>Terra é recusada na entrada e não é consumida</td><td class="ok">Passou</td></tr>
+                <tr><td>Saída só para retirada</td><td>Não é possível inserir itens na saída</td><td class="ok">Passou</td></tr>
+                <tr><td>Tabela de reciclagem</td><td>Os 8 resíduos produzem o material esperado</td><td class="ok">Passou</td></tr>
+                <tr><td>Receita da estação</td><td>Lixo + bancada + pedregulho fabricam a estação</td><td class="ok">Passou</td></tr>
+                <tr><td>Drops da pilha</td><td>Uma pilha solta de 3 a 5 itens da tag <code>brauncycle:lixo</code></td><td class="ok">Passou</td></tr>
+                <tr><td>Purificação</td><td>Remover a última pilha limpa a zona e converte o cervo corrompido</td><td class="ok">Passou</td></tr>
+                <tr><td>Últimas pilhas brilham</td><td>Com 3 pilhas restantes cada uma ganha brilho, que some quando ela é recolhida</td><td class="ok">Passou</td></tr>
+                <tr><td>Persistência</td><td>O progresso da zona sobrevive a salvar e carregar</td><td class="ok">Passou</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="instalar">
+    <div class="wrap">
+      <p class="kicker">Hospedagem e instalação</p>
+      <h2>Como jogar</h2>
+      <p class="sub">O mod é distribuído pela página de Releases do GitHub. Dá para jogar sozinho ou hospedar um servidor para jogar em grupo.</p>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tab-player" aria-controls="panel-player" aria-selected="true" type="button">Jogador</button>
+        <button class="tab" role="tab" id="tab-server" aria-controls="panel-server" aria-selected="false" type="button">Servidor</button>
+      </div>
+      <div class="panel card" id="panel-player" role="tabpanel" aria-labelledby="tab-player">
+        <ol>
+          <li>Instale o <a href="https://files.minecraftforge.net/net/minecraftforge/forge/index_1.20.1.html">Forge 1.20.1</a> (47.4.20 ou outra 47.x).</li>
+          <li>Baixe o <a href="https://www.curseforge.com/minecraft/mc-mods/geckolib/files?version=1.20.1">GeckoLib 4.8.4</a> para Forge 1.20.1.</li>
+          <li>Baixe o <code>brauncycle-0.2-1.20.1.jar</code> na <a href="https://github.com/CBGMDias/Brauncycle-1.20.X/releases">página de Releases</a>.</li>
+          <li>Coloque os dois arquivos na pasta de mods e abra o perfil Forge no launcher:
+            <div class="cmd"><code>%appdata%\.minecraft\mods</code><button class="copy" type="button">Copiar</button></div>
+          </li>
+          <li>No jogo, siga a mensagem de boas-vindas ou use:
+            <div class="cmd"><code>/brauncycle pollution locate</code><button class="copy" type="button">Copiar</button></div>
+          </li>
+        </ol>
+      </div>
+      <div class="panel card" id="panel-server" role="tabpanel" aria-labelledby="tab-server" hidden>
+        <ol>
+          <li>Baixe o instalador do Forge 1.20.1 e instale o servidor numa pasta vazia:
+            <div class="cmd"><code>java -jar forge-1.20.1-47.4.20-installer.jar --installServer</code><button class="copy" type="button">Copiar</button></div>
+          </li>
+          <li>Rode <code>run.bat</code> uma vez, abra <code>eula.txt</code> e troque para <code>eula=true</code>.</li>
+          <li>Coloque o <code>brauncycle-0.2-1.20.1.jar</code> e o GeckoLib na pasta <code>mods</code> do servidor e rode <code>run.bat</code> de novo.</li>
+          <li>No jogo, vá em <i>Multijogador → Adicionar servidor</i> e use <code>localhost</code> no mesmo PC ou o IP da máquina na rede local (porta 25565).</li>
+        </ol>
+        <p class="rnote">Para amigos de fora da rede entrarem, libere a porta 25565 no roteador ou use um túnel gratuito como o playit.gg. Os jogadores precisam do mod e do GeckoLib instalados também. O passo a passo completo está no <a href="https://github.com/CBGMDias/Brauncycle-1.20.X#servidor-hospedagem">README</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="modelagem" class="alt">
+    <div class="wrap">
+      <p class="kicker">Documentação</p>
+      <h2>Modelagem conceitual</h2>
+      <p class="sub">Diagramas da etapa de modelagem. Eles são <strong>conceituais</strong>: descrevem a ideia original do sistema e não correspondem um a um às classes Java do mod.</p>
+      <div class="two">
+        <figure class="card">
+          <a href="brauncycle_class_diagram.pdf"><img src="img/diagrama_classes.png" alt="Diagrama de classes conceitual do BraunCycle" loading="lazy"></a>
+          <figcaption>Diagrama de classes <span class="pill">conceitual</span> · <a href="brauncycle_class_diagram.pdf">PDF</a></figcaption>
+        </figure>
+        <figure class="card">
+          <a href="brauncycle_der_conceitual.pdf"><img src="img/der_conceitual.png" alt="Diagrama entidade-relacionamento conceitual do BraunCycle" loading="lazy"></a>
+          <figcaption>DER <span class="pill">conceitual</span> · <a href="brauncycle_der_conceitual.pdf">PDF</a></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>BraunCycle · CBGMDias · Licença MIT</span>
+    <span>Estrutura Forge baseada na série Modding by Kaupenjoe · Modelos animados com GeckoLib</span>
+    <span>Ícones de itens e blocos do Minecraft © Mojang Studios. NÃO É UM PRODUTO OFICIAL DO MINECRAFT. NÃO É APROVADO OU ASSOCIADO À MOJANG OU À MICROSOFT.</span>
+  </div>
+</footer>
+
+<script>
+  // Cole aqui o link do vídeo (YouTube ou outro) quando estiver publicado.
+  var VIDEO_URL = "";
+
+  // ---------- vídeo
+  (function () {
+    var box = document.getElementById("video-box");
+    if (!VIDEO_URL) return;
+    var yt = VIDEO_URL.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+    if (yt) {
+      box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + yt[1] +
+        '" title="Vídeo demonstrativo do BraunCycle" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+    } else {
+      box.innerHTML = '<div class="ph"><b>Vídeo demonstrativo</b><a class="btn primary" href="' + VIDEO_URL + '">Assistir</a></div>';
+    }
+  })();
+
+  // ---------- dados dos resíduos (iguais a RecyclingStationBlockEntity.getRecipeResult)
+  var BINS = {
+    paper: { name: "Papel", bin: "azul", color: "var(--bin-paper)" },
+    plastic: { name: "Plástico", bin: "vermelha", color: "var(--bin-plastic)" },
+    metal: { name: "Metal", bin: "amarela", color: "var(--bin-metal)" },
+    glass: { name: "Vidro", bin: "verde", color: "var(--bin-glass)" }
+  };
+  var WASTE = [
+    { id: "newspaper", name: "Jornal", bin: "paper", result: "Papel" },
+    { id: "cardboard_sheet", name: "Folha de Papelão", bin: "paper", result: "Papel" },
+    { id: "crumpled_ball_of_paper", name: "Bola de Papel Amassada", bin: "paper", result: "Papel" },
+    { id: "plastic_bottle", name: "Garrafa de Plástico", bin: "plastic", result: "Quartzo" },
+    { id: "plastic_bag", name: "Sacola Plástica", bin: "plastic", result: "Quartzo" },
+    { id: "metal_can", name: "Latinha de Metal", bin: "metal", result: "Pepita de ferro" },
+    { id: "aluminum_foil_scrap", name: "Papel Alumínio", bin: "metal", result: "Pepita de ferro" },
+    { id: "glass_bottle", name: "Garrafa de Vidro", bin: "glass", result: "Frasco de vidro" }
+  ];
+
+  // ---------- lista filtrável
+  (function () {
+    var list = document.getElementById("items");
+    WASTE.forEach(function (w) {
+      var el = document.createElement("div");
+      el.className = "item card";
+      el.dataset.bin = w.bin;
+      el.style.setProperty("--c", BINS[w.bin].color);
+      el.innerHTML = '<img class="px" src="img/' + w.id + '.png" alt=""><div><b>' + w.name +
+        '</b><small>Lixeira ' + BINS[w.bin].bin + ' · vira ' + w.result + '</small></div>';
+      list.appendChild(el);
+    });
+    var chips = document.querySelectorAll("#reciclagem .chip");
+    chips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c === chip)); });
+        var f = chip.dataset.filter;
+        list.querySelectorAll(".item").forEach(function (it) { it.hidden = f !== "all" && it.dataset.bin !== f; });
+      });
+    });
+  })();
+
+  // ---------- quiz
+  (function () {
+    var img = document.getElementById("quiz-img");
+    var name = document.getElementById("quiz-name");
+    var feedback = document.getElementById("quiz-feedback");
+    var score = document.getElementById("quiz-score");
+    var hits = 0, total = 0, current = null, locked = false;
+    function next() {
+      var options = WASTE.filter(function (w) { return w !== current; });
+      current = options[Math.floor(Math.random() * options.length)];
+      img.src = "img/" + current.id + ".png";
+      img.alt = current.name;
+      name.textContent = current.name;
+      locked = false;
+    }
+    document.querySelectorAll(".answers button").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (locked) return;
+        locked = true;
+        total++;
+        var bin = BINS[current.bin];
+        if (btn.dataset.bin === current.bin) {
+          hits++;
+          feedback.className = "feedback ok";
+          feedback.textContent = "Isso! " + current.name + " vai na lixeira " + bin.bin + " e na estação vira " + current.result.toLowerCase() + ".";
+        } else {
+          feedback.className = "feedback no";
+          feedback.textContent = "Quase. " + current.name + " é " + bin.name.toLowerCase() + ", então vai na lixeira " + bin.bin + ".";
+        }
+        score.textContent = "Acertos: " + hits + " de " + total;
+        setTimeout(next, 1400);
+      });
+    });
+    next();
+  })();
+
+  // ---------- receitas (mesmos dados de src/main/resources/data/brauncycle/recipes)
+  (function () {
+    var ITEMS = {
+      plastic_bottle: { name: "Garrafa de Plástico", img: "img/plastic_bottle.png" },
+      glass_bottle: { name: "Garrafa de Vidro", img: "img/glass_bottle.png" },
+      metal_can: { name: "Latinha de Metal", img: "img/metal_can.png" },
+      newspaper: { name: "Jornal", img: "img/newspaper.png" },
+      plastic_bag: { name: "Sacola Plástica", img: "img/plastic_bag.png" },
+      cardboard_sheet: { name: "Folha de Papelão", img: "img/cardboard_sheet.png" },
+      aluminum_foil_scrap: { name: "Papel Alumínio", img: "img/aluminum_foil_scrap.png" },
+      crumpled_ball_of_paper: { name: "Bola de Papel Amassada", img: "img/crumpled_ball_of_paper.png" },
+      cardboard_helmet: { name: "Capacete de Papelão", img: "img/cardboard_helmet.png" },
+      cardboard_chestplate: { name: "Peitoral de Papelão", img: "img/cardboard_chestplate.png" },
+      cardboard_leggings: { name: "Calças de Papelão", img: "img/cardboard_leggings.png" },
+      cardboard_boots: { name: "Botas de Papelão", img: "img/cardboard_boots.png" },
+      recycling_station: { name: "Estação de Reciclagem", img: "img/estacao_iso.png" },
+      crushed_metal_can_block: { name: "Bloco de Latinhas Amassadas", img: "img/receitas/bloco_latas.png" },
+      trash_pile: { name: "Pilha de Lixo", img: "img/pilha_iso.png", sub: "Encontrada nas zonas poluídas" },
+      crafting_table: { name: "Bancada de Trabalho", img: "img/receitas/bancada.png", sub: "Minecraft" },
+      cobblestone: { name: "Pedregulho", img: "img/receitas/pedregulho.png", sub: "Minecraft" },
+      iron_nugget: { name: "Pepita de Ferro", img: "img/receitas/pepita_ferro.png", sub: "Minecraft" },
+      paper: { name: "Papel", img: "img/receitas/papel.png", sub: "Minecraft" },
+      quartz: { name: "Quartzo do Nether", img: "img/receitas/quartzo.png", sub: "Minecraft" },
+      vanilla_glass_bottle: { name: "Frasco de Vidro", img: "img/receitas/frasco_vidro.png", sub: "Minecraft" }
+    };
+    var RESULT_IDS = { "Papel": "paper", "Quartzo": "quartz", "Pepita de ferro": "iron_nugget", "Frasco de vidro": "vanilla_glass_bottle" };
+    var KIND = { bancada: "Bancada", fornalha: "Fornalha", estacao: "Estação", outros: "Coleta" };
+    var ARROW = '<svg class="mc-arrow" viewBox="0 0 34 26" aria-hidden="true"><path fill="currentColor" d="M0 9h20V2l14 11-14 11v-7H0z"/></svg>';
+    var FLAME = '<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg>';
+
+    function slot(id, count, big) {
+      if (!id) return '<span class="slot' + (big ? " big" : "") + '"></span>';
+      var item = ITEMS[id];
+      return '<span class="slot' + (big ? " big" : "") + '" tabindex="0" data-item="' + id + '" aria-label="' + item.name +
+        (count > 1 ? " ×" + count : "") + '"><img class="px" src="' + item.img + '" alt="">' +
+        (count > 1 ? '<b class="count">' + count + '</b>' : "") + '</span>';
+    }
+    function grid(pattern, key) {
+      var html = '<div class="mc-grid">';
+      for (var r = 0; r < 3; r++) {
+        var row = (pattern[r] || "   ") + "   ";
+        for (var c = 0; c < 3; c++) html += slot(key[row[c]]);
+      }
+      return html + "</div>";
+    }
+    function head(id, title, cat) {
+      return '<div class="recipe-head"><img class="px" src="' + ITEMS[id].img + '" alt=""><h3>' + (title || ITEMS[id].name) +
+        '</h3><span class="kind ' + cat + '">' + KIND[cat] + '</span></div>';
+    }
+
+    var RECIPES = [
+      { cat: "bancada", result: "recycling_station", pattern: ["PGP", "CTC", "KKK"],
+        key: { P: "plastic_bottle", G: "glass_bottle", C: "metal_can", T: "crafting_table", K: "cobblestone" },
+        note: "O coração do mod. A receita aparece no livro de receitas assim que você pega o primeiro resíduo." },
+      { cat: "estacao", station: true, result: "recycling_station", title: "Reciclagem na estação",
+        note: "Coloque um resíduo na Entrada: a estação acende e transforma um por vez, cerca de 4 segundos cada. A cor da borda é a lixeira da coleta seletiva." },
+      { cat: "bancada", title: "Armadura de papelão", key: { X: "cardboard_sheet" }, variants: [
+          { result: "cardboard_helmet", pattern: ["XXX", "X X"] },
+          { result: "cardboard_chestplate", pattern: ["X X", "XXX", "XXX"] },
+          { result: "cardboard_leggings", pattern: ["XXX", "X X", "X X"] },
+          { result: "cardboard_boots", pattern: ["X X", "X X"] }],
+        note: "Feita só com Folhas de Papelão (24 no conjunto). Vestindo as 4 peças você ganha Velocidade." },
+      { cat: "bancada", result: "crushed_metal_can_block", pattern: ["###", "###", "###"], key: { "#": "metal_can" },
+        note: "Compacta 9 latinhas num bloco. Dá para fundir o bloco inteiro de uma vez." },
+      { cat: "bancada", result: "metal_can", count: 9, title: "Latinhas de volta", pattern: ["", " B "], key: { B: "crushed_metal_can_block" },
+        note: "Receita sem formato: o bloco pode ficar em qualquer espaço da grade e volta a ser 9 latinhas." },
+      { cat: "fornalha", result: "iron_nugget", input: "metal_can", time: "5 s", xp: "0,2 XP",
+        title: "Fundir latinha", note: "Funde uma latinha direto na fornalha, sem passar pela estação." },
+      { cat: "fornalha", result: "iron_nugget", count: 9, input: "crushed_metal_can_block", time: "10 s", xp: "1,8 XP",
+        title: "Fundir bloco de latas", note: "9 pepitas em 10 segundos: bem mais rápido que fundir lata por lata." },
+      { cat: "outros", pile: true, result: "trash_pile", title: "Coletar resíduos",
+        note: "Cada Pilha de Lixo quebrada solta de 3 a 5 resíduos aleatórios. Quando restam 3 pilhas na zona, elas brilham." },
+      { cat: "outros", fuel: true, result: "newspaper", title: "Papéis como combustível",
+        note: "Jornal, Folha de Papelão e Bola de Papel Amassada queimam por 20 segundos: cada um cozinha 2 itens." }
+    ];
+
+    var list = document.getElementById("recipes");
+    RECIPES.forEach(function (r) {
+      var card = document.createElement("article");
+      card.className = "recipe card";
+      card.dataset.cat = r.cat;
+      var ui = "";
+      if (r.variants) {
+        var buttons = r.variants.map(function (v, i) {
+          return '<button type="button" data-variant="' + i + '" aria-pressed="' + (i === 0) + '" aria-label="' + ITEMS[v.result].name +
+            '"><img class="px" src="' + ITEMS[v.result].img + '" alt=""></button>';
+        }).join("");
+        card.innerHTML = head(r.variants[0].result, r.title, r.cat) + '<div class="variants">' + buttons + '</div><div class="mc-ui"></div><p class="rnote">' + r.note + "</p>";
+        var box = card.querySelector(".mc-ui");
+        var show = function (i) {
+          var v = r.variants[i];
+          box.innerHTML = grid(v.pattern, r.key) + ARROW + slot(v.result, 1, true);
+          card.querySelectorAll(".variants button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.variant === i)); });
+        };
+        card.querySelectorAll(".variants button").forEach(function (b) {
+          b.addEventListener("click", function () { show(+b.dataset.variant); });
+        });
+        show(0);
+        list.appendChild(card);
+        return;
+      }
+      if (r.pattern) {
+        ui = grid(r.pattern, r.key) + ARROW + slot(r.result, r.count || 1, true);
+      } else if (r.input) {
+        ui = '<div class="furnace">' + slot(r.input) + FLAME + '</div>' + ARROW + slot(r.result, r.count || 1, true) +
+          '<div class="mc-meta"><b>' + r.time + '</b>' + r.xp + '</div>';
+      } else if (r.station) {
+        ui = '<div class="conv-list">' + WASTE.map(function (w) {
+          return '<div class="conv" style="--c:' + BINS[w.bin].color + '">' + slot(w.id) + ARROW + slot(RESULT_IDS[w.result]) + '</div>';
+        }).join("") + '</div>';
+      } else if (r.pile) {
+        ui = slot("trash_pile", 1, true) + ARROW + '<div class="drops">' + [0, 1, 2, 3, 4].map(function (i) {
+          return '<span class="slot' + (i >= 3 ? " maybe" : "") + '" data-drop="' + i + '"></span>';
+        }).join("") + '</div>';
+      } else if (r.fuel) {
+        ui = '<div class="furnace">' + FLAME + '</div>' + slot("newspaper") + slot("cardboard_sheet") + slot("crumpled_ball_of_paper") +
+          '<div class="mc-meta"><b>20 s</b>2 itens cada</div>';
+      }
+      card.innerHTML = head(r.result, r.title, r.cat) + '<div class="mc-ui">' + ui + '</div><p class="rnote">' + r.note + "</p>";
+      list.appendChild(card);
+    });
+
+    // Sorteia os resíduos da pilha: 3 garantidos e 2 possíveis, trocando de tempos em tempos.
+    var dropSlots = list.querySelectorAll("[data-drop]");
+    function roll() {
+      dropSlots.forEach(function (el) {
+        var w = WASTE[Math.floor(Math.random() * WASTE.length)];
+        el.dataset.item = w.id;
+        el.tabIndex = 0;
+        el.setAttribute("aria-label", w.name + (el.classList.contains("maybe") ? " (às vezes)" : ""));
+        el.innerHTML = '<img class="px" src="img/' + w.id + '.png" alt="">';
+      });
+    }
+    roll();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(roll, 1800);
+
+    // Filtros
+    var chips = document.querySelectorAll("[data-rfilter]");
+    chips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c === chip)); });
+        var f = chip.dataset.rfilter;
+        list.querySelectorAll(".recipe").forEach(function (card) { card.hidden = f !== "all" && card.dataset.cat !== f; });
+      });
+    });
+
+    // Dica no estilo do jogo ao passar o mouse, focar ou tocar num espaço
+    var tip = document.createElement("div");
+    tip.className = "mc-tip";
+    tip.hidden = true;
+    document.body.appendChild(tip);
+    function showTip(el) {
+      var item = ITEMS[el.dataset.item] || {};
+      var name = item.name || el.getAttribute("aria-label");
+      tip.innerHTML = name + (item.sub ? "<small>" + item.sub + "</small>" : "") + (el.classList.contains("maybe") ? "<small>Às vezes</small>" : "");
+      tip.hidden = false;
+      var r = el.getBoundingClientRect();
+      var x = Math.min(r.right + 8, window.innerWidth - tip.offsetWidth - 8);
+      var y = r.top - tip.offsetHeight - 6;
+      tip.style.left = Math.max(8, x) + "px";
+      tip.style.top = (y < 8 ? r.bottom + 6 : y) + "px";
+    }
+    function hideTip() { tip.hidden = true; }
+    list.addEventListener("mouseover", function (e) { var el = e.target.closest("[data-item]"); if (el) showTip(el); });
+    list.addEventListener("mouseout", function (e) { if (e.target.closest("[data-item]")) hideTip(); });
+    list.addEventListener("focusin", function (e) { var el = e.target.closest("[data-item]"); if (el) showTip(el); });
+    list.addEventListener("focusout", hideTip);
+    list.addEventListener("click", function (e) { var el = e.target.closest("[data-item]"); if (el) showTip(el); });
+    window.addEventListener("scroll", hideTip, { passive: true });
+  })();
+
+  // ---------- simulador da zona (mesma conta de PollutionZone.updateBossBar)
+  (function () {
+    var TOTAL = 12;
+    var field = document.getElementById("field");
+    var piles = document.getElementById("piles");
+    var text = document.getElementById("bar-text");
+    var fill = document.getElementById("bar-fill");
+    var actionbar = document.getElementById("actionbar");
+    var overlay = document.getElementById("title-overlay");
+    var remaining, timer;
+    function update() {
+      var pct = Math.round(remaining * 100 / TOTAL);
+      fill.style.width = (remaining === 0 ? 100 : pct) + "%";
+      if (remaining === 0) {
+        text.textContent = "Zona limpa!";
+        fill.style.background = "var(--bar-green)";
+      } else {
+        text.textContent = "Poluição: " + pct + "% · Pilhas de lixo restantes: " + remaining;
+        fill.style.background = pct > 50 ? "var(--bar-red)" : "var(--bar-yellow)";
+      }
+      // Como no jogo: com 3 pilhas restantes, elas ganham contorno brilhante.
+      piles.querySelectorAll(".pile").forEach(function (p) {
+        p.classList.toggle("glow", remaining > 0 && remaining <= 3 && !p.classList.contains("gone"));
+      });
+    }
+    function reset() {
+      remaining = TOTAL;
+      piles.innerHTML = "";
+      field.classList.remove("clean");
+      overlay.classList.remove("show");
+      actionbar.textContent = "";
+      for (var i = 0; i < TOTAL; i++) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "pile";
+        b.setAttribute("aria-label", "Recolher pilha de lixo " + (i + 1));
+        b.innerHTML = '<img class="px" src="img/pilha_iso.png" alt="">';
+        b.style.transform = "rotate(" + (Math.random() * 16 - 8).toFixed(1) + "deg)";
+        b.addEventListener("click", collect);
+        piles.appendChild(b);
+      }
+      update();
+    }
+    function collect(e) {
+      var b = e.currentTarget;
+      if (b.classList.contains("gone")) return;
+      b.classList.add("gone");
+      b.disabled = true;
+      remaining--;
+      update();
+      clearTimeout(timer);
+      if (remaining === 0) {
+        actionbar.textContent = "";
+        field.classList.add("clean");
+        overlay.classList.add("show");
+        timer = setTimeout(function () { overlay.classList.remove("show"); }, 3500);
+      } else {
+        actionbar.textContent = "Pilha recolhida! Restam " + remaining;
+        timer = setTimeout(function () { actionbar.textContent = ""; }, 2000);
+      }
+    }
+    document.getElementById("sim-reset").addEventListener("click", reset);
+    reset();
+  })();
+
+  // ---------- abas de instalação
+  (function () {
+    var tabs = document.querySelectorAll(".tab");
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        tabs.forEach(function (t) {
+          var on = t === tab;
+          t.setAttribute("aria-selected", String(on));
+          document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+        });
+      });
+    });
+    document.querySelectorAll(".copy").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var code = btn.parentNode.querySelector("code").textContent;
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(code).then(function () {
+          btn.textContent = "Copiado";
+          setTimeout(function () { btn.textContent = "Copiar"; }, 1500);
+        });
+      });
+    });
+  })();
+
+  // ---------- esconde capturas que ainda não existem em docs/img/jogo/
+  (function () {
+    function watch(container, onAllMissing) {
+      var figures = container.querySelectorAll("figure");
+      var missing = 0;
+      figures.forEach(function (fig) {
+        var img = fig.querySelector("img");
+        function hide() {
+          fig.hidden = true;
+          if (++missing === figures.length && onAllMissing) onAllMissing();
+        }
+        if (img.complete && img.naturalWidth === 0) hide();
+        else img.addEventListener("error", hide);
+      });
+    }
+    var compare = document.getElementById("compare");
+    watch(compare, function () { compare.hidden = true; });
+    watch(document.getElementById("gallery"), function () {
+      document.getElementById("gallery-empty").hidden = false;
+    });
+  })();
+</script>
+</body>
+</html>

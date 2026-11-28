@@ -26,10 +26,14 @@ public class ModBlocks {
                     .requiresCorrectToolForDrops()));
 
     public static final RegistryObject<Block> RECYCLING_STATION = registerBlock("recycling_station",
-            () -> new RecyclingStationBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).noOcclusion()));
+            () -> new RecyclingStationBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK).noOcclusion()
+                    .lightLevel(state -> state.getValue(RecyclingStationBlock.LIT) ? 7 : 0)));
 
     public static final RegistryObject<Block> TRASH_PILE = registerBlock("trash_pile",
             () -> new TrashPileBlock(BlockBehaviour.Properties.copy(Blocks.HAY_BLOCK).noOcclusion()));
+
+    public static final RegistryObject<Block> POLLUTED_GRASS_BLOCK = BLOCKS.register("polluted_grass_block",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.GRASS_BLOCK)));
 
     private static <T extends Block> RegistryObject<T> registerBlock(String name, Supplier<T> block) {
         RegistryObject<T> toReturn = BLOCKS.register(name, block);
