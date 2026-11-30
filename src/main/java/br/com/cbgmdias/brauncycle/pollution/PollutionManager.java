@@ -2,6 +2,8 @@ package br.com.cbgmdias.brauncycle.pollution;
 
 import br.com.cbgmdias.brauncycle.advancement.ModAdvancements;
 import br.com.cbgmdias.brauncycle.block.ModBlocks;
+import br.com.cbgmdias.brauncycle.rpg.EcoProgression;
+import br.com.cbgmdias.brauncycle.rpg.EcoRewards;
 import br.com.cbgmdias.brauncycle.block.custom.TrashPileBlock;
 import br.com.cbgmdias.brauncycle.entity.ModEntities;
 import br.com.cbgmdias.brauncycle.entity.custom.CorruptedDeerEntity;
@@ -34,6 +36,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.phys.AABB;
 
 import java.util.Random;
@@ -49,6 +52,12 @@ public final class PollutionManager {
     private static final int ZONE_CHANCE_PER_ELIGIBLE_CHUNK = 128;
     private static final int MAX_ZONES_PER_DIMENSION = 3;
     private static final int CANDIDATES_PER_CHUNK = 16;
+    /** Espalha as pilhas pela zona: sem limite, os primeiros chunks carregados gastavam as 30 pilhas. */
+    private static final int MAX_TRASH_PILES_PER_CHUNK = 3;
+    /** Depois da leva inicial, um cervo corrompido morto so volta depois desse tempo (evita farm de XP). */
+    private static final long CORRUPTED_DEER_RESPAWN_TICKS = 20L * 120L;
+    /** Cervos nao surgem a menos desta distancia de um jogador (nao "brotam" na frente dele). */
+    private static final double DEER_MIN_PLAYER_DISTANCE = 12.0D;
     private static final int CHUNKS_PROCESSED_PER_TICK = 2;
     private static final int GRASS_BLOCKS_RESTORED_PER_TICK = 256;
     private static final int FUTURE_ZONE_SEARCH_RADIUS_CHUNKS = 400;
@@ -254,7 +263,7 @@ public final class PollutionManager {
             return;
         }
 
-        Random random = new Random(level.getSeed() ^ ChunkPos.asLong(chunkPos.x, chunkPos.z));
+        Random random = chunkRandom(level.getSeed(), ChunkPos.asLong(chunkPos.x, chunkPos.z));
         if (random.nextInt(ZONE_CHANCE_PER_ELIGIBLE_CHUNK) == 0) {
             createZone(level, chunkPos, data);
         }
@@ -295,9 +304,10 @@ public final class PollutionManager {
         long chunkKey = ChunkPos.asLong(chunkPos.x, chunkPos.z);
         if (zone.isPurified() || zone.isChunkDecorated(chunkKey)) return;
 
-        Random random = new Random(level.getSeed() ^ chunkKey ^ zone.center().asLong());
+        Random random = chunkRandom(level.getSeed(), chunkKey, zone.center().asLong());
         if (zone.generatedTrashPileCount() < PollutionZone.MAX_TRASH_PILES) {
-            for (int i = 0; i < CANDIDATES_PER_CHUNK
+            int placedHere = 0;
+            for (int i = 0; i < CANDIDATES_PER_CHUNK && placedHere < MAX_TRASH_PILES_PER_CHUNK
                     && zone.generatedTrashPileCount() < PollutionZone.MAX_TRASH_PILES; i++) {
                 int x = chunkPos.getMinBlockX() + random.nextInt(16);
                 int z = chunkPos.getMinBlockZ() + random.nextInt(16);
@@ -311,6 +321,7 @@ public final class PollutionManager {
                 if (level.setBlock(pos, ModBlocks.TRASH_PILE.get().defaultBlockState()
                         .setValue(TrashPileBlock.FACING, facing), net.minecraft.world.level.block.Block.UPDATE_CLIENTS)) {
                     zone.addTrashPile(pos);
+                    placedHere++;
                 }
             }
         }
@@ -335,6 +346,7 @@ public final class PollutionManager {
                 level.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0D, player.getZ(),
                         60, 3.0D, 1.5D, 3.0D, 0.0D);
                 ModAdvancements.award(player, ModAdvancements.ZONE_CLEANED, "purified");
+                EcoRewards.grant(player, EcoProgression.XP_ZONE_PURIFIED);
             }
         }
         AABB bounds = zoneBounds(level, zone);
@@ -352,7 +364,7 @@ public final class PollutionManager {
         data.setDirty();
     }
 
-    private static void sendTitle(ServerPlayer player, Component title, Component subtitle) {
+    public static void sendTitle(ServerPlayer player, Component title, Component subtitle) {
         player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
         player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
         player.connection.send(new ClientboundSetTitleTextPacket(title));
@@ -367,9 +379,19 @@ public final class PollutionManager {
             }
         } else {
             int corruptedDeer = level.getEntitiesOfClass(CorruptedDeerEntity.class, bounds).size();
-            int targetCount = zone.deerSpawned() ? 1 : 1 + level.random.nextInt(3);
-            for (int i = corruptedDeer; i < targetCount; i++) {
-                spawnDeer(level, zone, false);
+            if (!zone.deerSpawned()) {
+                // Leva inicial: de 1 a 3 cervos corrompidos.
+                int targetCount = 1 + level.random.nextInt(3);
+                for (int i = corruptedDeer; i < targetCount; i++) spawnDeer(level, zone, false);
+            } else if (corruptedDeer == 0) {
+                // Reposicao: no maximo 1 cervo a cada CORRUPTED_DEER_RESPAWN_TICKS.
+                long now = level.getGameTime();
+                if (zone.nextDeerRespawnTick() == 0L) {
+                    zone.setNextDeerRespawnTick(now + CORRUPTED_DEER_RESPAWN_TICKS);
+                } else if (now >= zone.nextDeerRespawnTick()) {
+                    spawnDeer(level, zone, false);
+                    zone.setNextDeerRespawnTick(0L);
+                }
             }
         }
         zone.setDeerSpawned();
@@ -387,7 +409,8 @@ public final class PollutionManager {
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockPos pos = new BlockPos(x, y, z);
             if (!isPollutionGround(level, pos.below())
-                    || !level.getBlockState(pos).isAir()) continue;
+                    || !level.getBlockState(pos).isAir()
+                    || level.getNearestPlayer(x + 0.5D, y, z + 0.5D, DEER_MIN_PLAYER_DISTANCE, false) != null) continue;
 
             Entity deer = purified ? ModEntities.PURIFIED_DEER.get().create(level) : ModEntities.CORRUPTED_DEER.get().create(level);
             if (deer == null) return;
@@ -395,6 +418,16 @@ public final class PollutionManager {
             level.addFreshEntity(deer);
             return;
         }
+    }
+
+    /**
+     * Random deterministico por chunk. Misturar a seed (Stafford13) evita o padrao correlacionado
+     * de new Random(seed ^ chave), cujo primeiro nextInt varia pouco entre chunks vizinhos.
+     */
+    private static Random chunkRandom(long... parts) {
+        long seed = 0L;
+        for (long part : parts) seed = RandomSupport.mixStafford13(seed ^ part);
+        return new Random(seed);
     }
 
     private static AABB zoneBounds(ServerLevel level, PollutionZone zone) {
@@ -446,7 +479,7 @@ public final class PollutionManager {
                                                    BlockPos currentBest, double currentBestDistance) {
         long chunkKey = ChunkPos.asLong(chunkX, chunkZ);
         if (requireNaturalChance
-                && new Random(level.getSeed() ^ chunkKey).nextInt(ZONE_CHANCE_PER_ELIGIBLE_CHUNK) != 0) {
+                && chunkRandom(level.getSeed(), chunkKey).nextInt(ZONE_CHANCE_PER_ELIGIBLE_CHUNK) != 0) {
             return currentBest;
         }
 

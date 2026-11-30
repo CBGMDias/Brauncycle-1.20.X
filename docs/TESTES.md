@@ -27,6 +27,18 @@ O servidor de testes sobe um mundo plano, monta a plataforma `data/brauncycle/st
 
 Saída do servidor: **`All 10 required tests passed :)`**. Log completo em [`evidencias/gametests_2026-11-27.log`](evidencias/gametests_2026-11-27.log).
 
+### Testes adicionados na v0.3 (progressão RPG)
+
+| # | Teste | O que verifica | Resultado (30/11/2026) |
+|---|---|---|---|
+| 11 | `ecoXpLevelsUpAndCapsAtMax` | Curva de Eco‑XP (50 × nível^1,5), 1 ponto de talento por nível e limite no nível 30 | ✅ Passou |
+| 12 | `talentUnlockFollowsRules` | Nível mínimo, talento anterior obrigatório, custo de 1 ponto, "Em breve" bloqueado e salvar/carregar | ✅ Passou |
+| 13 | `breakingZonePileGivesEcoXp` | Pilha de uma zona dá 5 Eco‑XP; pilha colocada à mão não dá | ✅ Passou |
+| 15 | `takingRecycledOutputGivesEcoXp` | Retirar material da saída da estação dá 2 Eco‑XP por item, tanto no clique normal quanto no shift‑clique (bug encontrado no teste em jogo) | ✅ Passou |
+| 14 | `talentEffectsHaveExpectedValues` | Engrenagem fina reduz o tempo da estação de 78 para 59 ticks; pilhas não podem ser empurradas por pistões | ✅ Passou |
+
+Saída do servidor: **`All 15 required tests passed :)`**. Log em [`evidencias/gametests_v0.3_2026-11-30.log`](evidencias/gametests_v0.3_2026-11-30.log).
+
 ## 2. Teste de usabilidade
 
 **Objetivo:** verificar se um jogador que não conhece o mod consegue completar o ciclo sem ajuda.

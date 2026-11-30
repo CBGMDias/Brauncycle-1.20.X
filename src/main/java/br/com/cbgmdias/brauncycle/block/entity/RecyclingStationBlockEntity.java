@@ -2,11 +2,14 @@ package br.com.cbgmdias.brauncycle.block.entity;
 
 import br.com.cbgmdias.brauncycle.block.custom.RecyclingStationBlock;
 import br.com.cbgmdias.brauncycle.item.ModItems;
+import br.com.cbgmdias.brauncycle.rpg.EcoCapability;
+import br.com.cbgmdias.brauncycle.rpg.Talent;
 import br.com.cbgmdias.brauncycle.screen.RecyclingStationMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
@@ -30,6 +33,8 @@ import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.UUID;
+
 public class RecyclingStationBlockEntity extends BlockEntity implements MenuProvider {
     public static final int INPUT_SLOT = 0;
     public static final int OUTPUT_SLOT = 1;
@@ -50,8 +55,13 @@ public class RecyclingStationBlockEntity extends BlockEntity implements MenuProv
     private LazyOptional<ItemStackHandler> lazyItemHandler = LazyOptional.empty();
 
     protected final ContainerData data;
+    /** Ticks para reciclar um item (cerca de 4 s); com o talento Engrenagem fina do dono, 25% menos. */
+    public static final int BASE_PROCESS_TICKS = 78;
+
     private int progress = 0;
-    private int maxProgress = 78;
+    private int maxProgress = BASE_PROCESS_TICKS;
+    @Nullable
+    private UUID owner;
 
     public RecyclingStationBlockEntity(BlockPos pos, BlockState blockState) {
         super(ModBlockEntities.RECYCLING_STATION_BE.get(), pos, blockState);
@@ -120,10 +130,25 @@ public class RecyclingStationBlockEntity extends BlockEntity implements MenuProv
         return new RecyclingStationMenu(containerId, playerInventory, this, this.data);
     }
 
+    public void setOwner(@Nullable UUID owner) {
+        this.owner = owner;
+        setChanged();
+    }
+
+    @Nullable
+    public UUID getOwner() {
+        return owner;
+    }
+
+    public static int processTicks(boolean fineGear) {
+        return fineGear ? Math.round(BASE_PROCESS_TICKS * Talent.FINE_GEAR_SPEED) : BASE_PROCESS_TICKS;
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag) {
         tag.put("inventory", itemHandler.serializeNBT());
         tag.putInt("recycling_station.progress", progress);
+        if (owner != null) tag.putUUID("owner", owner);
 
         super.saveAdditional(tag);
     }
@@ -133,9 +158,15 @@ public class RecyclingStationBlockEntity extends BlockEntity implements MenuProv
         super.load(tag);
         itemHandler.deserializeNBT(tag.getCompound("inventory"));
         progress = tag.getInt("recycling_station.progress");
+        owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
     }
 
     public void tick(Level level, BlockPos pos, BlockState state) {
+        // Engrenagem fina vale enquanto o dono da estacao esta online.
+        ServerPlayer ownerPlayer = owner != null && level.getServer() != null
+                ? level.getServer().getPlayerList().getPlayer(owner) : null;
+        maxProgress = processTicks(EcoCapability.has(ownerPlayer, Talent.FINE_GEAR));
+
         boolean working = hasRecipe();
         if (working) {
             increaseCraftingProgress();

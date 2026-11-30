@@ -1,5 +1,6 @@
 package br.com.cbgmdias.brauncycle.entity.custom;
 
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -59,7 +60,9 @@ public class CorruptedDeerEntity extends AbstractDeerEntity {
                 }
             }
         });
-        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        // No Pacifico o cervo corrompido continua no mundo, mas nao ataca.
+        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+                target -> level().getDifficulty() != Difficulty.PEACEFUL));
     }
 
     @Override

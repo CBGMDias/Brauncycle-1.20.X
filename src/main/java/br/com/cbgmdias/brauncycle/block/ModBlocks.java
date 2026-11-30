@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -30,7 +31,9 @@ public class ModBlocks {
                     .lightLevel(state -> state.getValue(RecyclingStationBlock.LIT) ? 7 : 0)));
 
     public static final RegistryObject<Block> TRASH_PILE = registerBlock("trash_pile",
-            () -> new TrashPileBlock(BlockBehaviour.Properties.copy(Blocks.HAY_BLOCK).noOcclusion()));
+            () -> new TrashPileBlock(BlockBehaviour.Properties.copy(Blocks.HAY_BLOCK).noOcclusion()
+                    // Pistoes nao podem empurrar pilhas: mover contava como coletada e deixava uma pilha fantasma.
+                    .pushReaction(PushReaction.BLOCK)));
 
     public static final RegistryObject<Block> POLLUTED_GRASS_BLOCK = BLOCKS.register("polluted_grass_block",
             () -> new Block(BlockBehaviour.Properties.copy(Blocks.GRASS_BLOCK)));

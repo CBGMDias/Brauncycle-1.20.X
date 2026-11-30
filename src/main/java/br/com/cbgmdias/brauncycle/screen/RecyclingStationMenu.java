@@ -1,10 +1,8 @@
 package br.com.cbgmdias.brauncycle.screen;
 
-import br.com.cbgmdias.brauncycle.advancement.ModAdvancements;
 import br.com.cbgmdias.brauncycle.block.ModBlocks;
 import br.com.cbgmdias.brauncycle.block.entity.RecyclingStationBlockEntity;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.*;
@@ -36,15 +34,7 @@ public class RecyclingStationMenu extends AbstractContainerMenu {
         this.blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(itemHandler -> {
             // Posicoes alinhadas com tools/textures/gerar_texturas_estacao.py (INPUT_SLOT / OUTPUT_SLOT).
             this.inputSlot = this.addSlot(new SlotItemHandler(itemHandler, RecyclingStationBlockEntity.INPUT_SLOT, 72, 36));
-            this.outputSlot = this.addSlot(new SlotItemHandler(itemHandler, RecyclingStationBlockEntity.OUTPUT_SLOT, 129, 36) {
-                @Override
-                public void onTake(Player player, ItemStack stack) {
-                    if (player instanceof ServerPlayer serverPlayer && !stack.isEmpty()) {
-                        ModAdvancements.award(serverPlayer, ModAdvancements.FIRST_RECYCLING, "recycled");
-                    }
-                    super.onTake(player, stack);
-                }
-            });
+            this.outputSlot = this.addSlot(new RecyclingOutputSlot(itemHandler, RecyclingStationBlockEntity.OUTPUT_SLOT, 129, 36));
         });
 
         addDataSlots(data);
@@ -104,6 +94,10 @@ public class RecyclingStationMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(sourceStack, VANILLA_FIRST_SLOT_INDEX,
                     VANILLA_FIRST_SLOT_INDEX + VANILLA_SLOT_COUNT, false)) {
                 return ItemStack.EMPTY;
+            }
+            // Informa a saida quantos itens o shift-clique levou (Eco-XP e Sobra util).
+            if (sourceSlot instanceof RecyclingOutputSlot output) {
+                output.onQuickMoved(copyOfSourceStack, copyOfSourceStack.getCount() - sourceStack.getCount());
             }
         } else {
             return ItemStack.EMPTY;

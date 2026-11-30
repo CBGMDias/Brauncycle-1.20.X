@@ -1,0 +1,23 @@
++ ... cle-1.20.X; .\gradlew.bat runGameTestServer build --console=plain *>  ...
+C:\Brauncycle-1.20.X\src\main\java\br\com\cbgmdias\brauncycle\gametest\BrauncycleGameTests.java:64: warning: [removal] 
+> Task :prepareRunGameTestServer
+> Task :prepareRunGameTestServerCompile
+> Task :runGameTestServer
+	at net.minecraftforge.gametest.GameTestMain.main(GameTestMain.java:16) ~[forge-1.20.1-47.4.20_mapped_official_1.20.1-recomp.jar:?] {re:classloading}
+	at net.minecraftforge.gametest.GameTestMain.main(GameTestMain.java:16) ~[forge-1.20.1-47.4.20_mapped_official_1.20.1-recomp.jar:?] {re:classloading}
+[17:14:33] [main/INFO] [ne.mi.ga.ForgeGameTestHooks/]: Enabled Gametest Namespaces: [brauncycle]
+[17:14:36] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
+[17:14:36] [Server thread/INFO] [minecraft/GameTestBatchRunner]: Running test batch 'defaultBatch:1' (15 tests)...
+[17:14:36] [Server thread/INFO] [minecraft/GameTestServer]: 15 tests are now running!
+[17:14:37] [Server thread/INFO] [minecraft/GameTestServer]: [++__+++++++_+++]
+[17:14:38] [Server thread/INFO] [minecraft/GameTestServer]: [++__+++++++_+++]
+[17:14:38] [Server thread/INFO] [minecraft/GameTestServer]: [++__+++++++_+++]
+[17:14:38] [Server thread/INFO] [minecraft/GameTestServer]: [++_++++++++_+++]
+[17:14:38] [Server thread/INFO] [minecraft/GameTestServer]: [++_++++++++_+++]
+[17:14:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++_+++]
+[17:14:38] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++]
+[17:14:38] [Server thread/INFO] [minecraft/GameTestServer]: ========= 15 GAME TESTS COMPLETE ======================
+[17:14:38] [Server thread/INFO] [minecraft/GameTestServer]: All 15 required tests passed :)
+[17:14:38] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
+[17:14:39] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
+BUILD SUCCESSFUL in 38s

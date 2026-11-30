@@ -33,6 +33,7 @@ public final class PollutionZone {
     private transient ServerBossEvent bossBar;
     private transient int cleanMessageTicks;
     private final transient Map<UUID, Long> lastEntryTitle = new HashMap<>();
+    private transient long nextDeerRespawnTick;
 
     public PollutionZone(BlockPos center) {
         this.center = center.immutable();
@@ -186,6 +187,14 @@ public final class PollutionZone {
 
     public void setDeerSpawned() {
         deerSpawned = true;
+    }
+
+    public long nextDeerRespawnTick() {
+        return nextDeerRespawnTick;
+    }
+
+    public void setNextDeerRespawnTick(long tick) {
+        nextDeerRespawnTick = tick;
     }
 
     /**

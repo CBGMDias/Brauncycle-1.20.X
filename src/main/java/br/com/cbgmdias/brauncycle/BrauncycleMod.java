@@ -8,6 +8,9 @@ import br.com.cbgmdias.brauncycle.item.ModItems;
 import br.com.cbgmdias.brauncycle.block.ModBlocks;
 import br.com.cbgmdias.brauncycle.block.entity.ModBlockEntities;
 import br.com.cbgmdias.brauncycle.screen.ModMenuTypes;
+import br.com.cbgmdias.brauncycle.client.EcoHudOverlay;
+import br.com.cbgmdias.brauncycle.client.ModKeyBindings;
+import br.com.cbgmdias.brauncycle.network.ModNetwork;
 import br.com.cbgmdias.brauncycle.screen.RecyclingStationScreen;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -16,6 +19,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraftforge.api.distmarker.Dist;
@@ -54,6 +59,7 @@ public class BrauncycleMod
 
         ModBlockEntities.register(modEventBus);
         ModMenuTypes.register(modEventBus);
+        ModNetwork.register();
 
         // Register the commonSetup method for modloading
         modEventBus.addListener(this::commonSetup);
@@ -115,6 +121,16 @@ public class BrauncycleMod
                 int blue = Math.round((color & 0xFF) * 0.48F);
                 return (red << 16) | (green << 8) | blue;
             }, ModBlocks.POLLUTED_GRASS_BLOCK.get());
+        }
+
+        @SubscribeEvent
+        public static void registerKeys(RegisterKeyMappingsEvent event) {
+            event.register(ModKeyBindings.OPEN_TALENTS);
+        }
+
+        @SubscribeEvent
+        public static void registerOverlays(RegisterGuiOverlaysEvent event) {
+            event.registerAboveAll("eco_hud", EcoHudOverlay.INSTANCE);
         }
 
         @SubscribeEvent

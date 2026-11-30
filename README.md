@@ -56,6 +56,27 @@ Zona poluída ──► quebrar pilhas de lixo ──► resíduos no inventári
 
 Também existem receitas para o bloco de latas amassadas (9 latas), para desfazer o bloco, para fundir latas em pepitas de ferro e para as quatro peças de armadura de papelão.
 
+## Progressão do Guardião Ambiental (v0.3)
+
+Tudo o que você faz pelo meio ambiente dá **Eco‑XP**. O nível vai de 1 a 30 e aparece no canto superior esquerdo da tela, com a barra de Eco‑XP.
+
+| Ação | Eco‑XP |
+|---|---|
+| Quebrar uma pilha de lixo de uma zona | 5 |
+| Retirar um material reciclado da estação | 2 por item |
+| Derrotar um cervo corrompido | 15 |
+| Purificar uma zona | 100 |
+
+A cada nível você ganha **1 ponto de talento**. Aperte **K** para abrir a árvore de talentos, que tem três ramos:
+
+| Ramo | Talentos disponíveis (os outros aparecem como "Em breve") |
+|---|---|
+| Coletor | **Mãos rápidas** (nível 2): quebra pilhas 30% mais rápido · **Bolso fundo** (nível 4): +1 resíduo por pilha |
+| Reciclador | **Engrenagem fina** (nível 2): suas estações trabalham 25% mais rápido · **Sobra útil** (nível 4): 15% de chance de material em dobro |
+| Guardião | **Pele grossa** (nível 2): −15% de dano dentro de zonas · **Pancada limpa** (nível 4): +20% de dano em mobs poluídos |
+
+O plano completo das próximas versões está em [ROADMAP.md](ROADMAP.md).
+
 ## Instalação (jogador)
 
 Requisitos: Minecraft Java 1.20.1, **Forge 47.4.20** (ou outro 47.x) e **GeckoLib 4.8.4** para Forge 1.20.1.
@@ -79,6 +100,8 @@ Requisitos: Minecraft Java 1.20.1, **Forge 47.4.20** (ou outro 47.x) e **GeckoLi
 | Comando | Descrição |
 |---|---|
 | `/brauncycle pollution locate` | Mostra as coordenadas da zona poluída mais próxima. Se não existir uma, reserva uma zona futura. |
+| `/brauncycle eco` | Mostra seu nível, Eco‑XP, pontos e talentos. |
+| `/brauncycle eco give <quantidade>` / `reset` | Dá Eco‑XP ou zera a progressão (só com cheats ou operador; para testes). |
 | `/brauncycle pollution locate trash` | Mostra a pilha de lixo restante mais próxima. Só com cheats ou para operadores (nível 2), para testes: no sobrevivência, as 3 últimas pilhas da zona brilham. |
 
 ## Servidor (hospedagem)
@@ -116,11 +139,13 @@ src/main/java/br/com/cbgmdias/brauncycle/
 ├── block/entity/               lógica da Estação de Reciclagem (inventário, progresso e estado aceso)
 ├── screen/                     menu e interface da estação
 ├── item/                       resíduos, cores da coleta seletiva, armadura de papelão, aba criativa
-├── client/                     dicas (tooltips) dos resíduos
+├── client/                     dicas dos resíduos, HUD de Eco‑XP, tela de talentos (K)
 ├── advancement/                concessão das conquistas da aba BraunCycle
 ├── event/                      mensagem de boas-vindas
 ├── entity/                     cervos corrompido e purificado (GeckoLib)
 ├── pollution/                  geração, limpeza e persistência das zonas
+├── rpg/                        Eco‑XP, nível, talentos (capability do jogador) e recompensas
+├── network/                    pacotes de sincronização cliente ↔ servidor
 ├── command/                    /brauncycle pollution ...
 └── gametest/                   testes automatizados
 src/main/resources/
